@@ -1,0 +1,13 @@
+{
+  "mode":"postgres",
+  "site":"https://money.example.org",
+  "publicKey":"sb_publishable_example_replace_via_wizard",
+  "bind":"127.0.0.1",
+  "ports":{"gateway":8787,"auth":9999,"rest":3000},
+  "auth":{"provider":"gotrue","external":[],"registration":"open","mfa":"optional","minPassword":12,"accessSeconds":900,"sessionHours":168,"email":"smtp","phone":"off"},
+  "database":{"host":"127.0.0.1","port":5432,"name":"panda","network":"local"},
+  "storage":{"driver":"local","root":"/var/lib/budget-panda/files","maxMB":5,"days":365},
+  "integrations":{"cache":"memory","rates":"manual","log":"stdout","notifications":"none","ai":"off"},
+  "backup":{"directory":"/var/backups/budget-panda","days":30,"utcHour":2},
+  "display":{"name":"Budget-Panda","logo":"/panda-mark.webp","language":"en","languages":["en","ta","hi","es","fr"],"currency":"INR","currencies":["INR","USD","GBP","EUR","AED","SGD","AUD","CAD","JPY"],"region":"IN","timezone":"Asia/Kolkata","fiscal":4,"modules":["accounts","groups","goals","reports","calendar","attachments","conversion"],"families":true,"guests":true,"regions":true}
+}

@@ -1,0 +1,177 @@
+diff --git a/studio/src/TripGuest.jsx b/studio/src/TripGuest.jsx
+--- a/studio/src/TripGuest.jsx
++++ b/studio/src/TripGuest.jsx
+@@ -6,16 +6,19 @@
+ import {Modal} from './Tools';
+ import {moneyText} from './trip-model';
+ import {displayTripCode,normalizeTripCode} from './trip-code';
+-import {watchGuestSession} from './guest-session';
++import {watchGuestSession,lostGuestAccess} from './guest-session';
+ 
+ async function guestRequest(client,action,code,trip,expense,guestSession,credentials){
+   if(client){
+-    const {data,error}=await client.rpc('hearth_guest_by_code',{p_action:action,p_code:code,p_revision:trip?.revision??null,p_expense:expense??null});
+-    if(error)throw Error(error.code==='PGRST202'?'The organizer needs to apply the latest Budget-Panda database setup.':serviceMessage(error));
++    const {data,error,status}=await client.rpc('hearth_guest_by_code',{p_action:action,p_code:code,p_revision:trip?.revision??null,p_expense:expense??null});
++    if(error)throw Object.assign(Error(serviceMessage({...error,status})),{accessLost:lostGuestAccess(action,status,error)});
+     return data;
+   }
+   const res=await fetch('/api/family',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,tripCode:code,revision:trip?.revision,expense,guestSession,...credentials})});
+-  const data=await res.json();if(!res.ok)throw Object.assign(Error(data.error||'Could not open your trip.'),{status:res.status});return data;
++  const data=await res.json().catch(()=>null);
++  if(!res.ok)throw Object.assign(Error(typeof data?.error==='string'?data.error:'Could not open your trip.'),{accessLost:lostGuestAccess(action,res.status,{message:data?.error})});
++  if(!data)throw Error('Could not read the trip response. Try again.');
++  return data;
+ }
+ 
+ export default function TripGuest(props){
+@@ -53,6 +56,7 @@
+   const [trip,setTrip]=useState(null),[editor,setEditor]=useState(null);
+   const [busy,setBusy]=useState(false),[err,setErr]=useState(authError||''),[message,setMessage]=useState('');
+   const busyRef=useRef(false);
++  const accessVersion=useRef(0);
+   const [deviceLabel,setDeviceLabel]=useState(()=>/Android/i.test(navigator.userAgent)?'Android device':/iPhone|iPad/i.test(navigator.userAgent)?'iPhone or iPad':'My browser');
+   const [waiting,setWaiting]=useState(null);
+   const [device,setDevice]=useState(()=>{
+@@ -70,7 +74,13 @@
+     async function poll(){
+       try{
+         const status=await guestRequest(null,'guestStatus',device.code,null,null,device.token);
+-        if(current && status.state==='pending')setWaiting(status);
++        if(current && status.state==='pending'){
++          if(hasTrip){
++            accessVersion.current++;
++            setTrip(null);setEditor(null);setMessage('');setErr('');
++          }
++          setWaiting(status);
++        }
+         if(current && status.state==='approved' && !hasTrip){
+           const result=await guestRequest(null,'guestTrip',device.code,null,null,device.token);
+           if(current){setTrip(result);setErr('');setMessage('');}
+@@ -78,7 +88,7 @@
+       }catch(e){
+         if(!current)return;
+         setErr(e.message);
+-        if(e.status===403){forgetDevice();return;}
++        if(e.accessLost){revokeAccess(e);return;}
+       }
+       if(current)timer=setTimeout(poll,hasTrip?30000:5000);
+     }
+@@ -89,7 +99,7 @@
+   async function run(fn){
+     if(busyRef.current)return;
+     busyRef.current=true;setBusy(true);setErr('');setMessage('');
+-    try{await fn()}catch(e){setErr(e.message||'The trip could not be opened.')}finally{busyRef.current=false;setBusy(false)}
++    try{await fn()}catch(e){if(e.accessLost)revokeAccess(e);else setErr(e.message||'The trip could not be opened.')}finally{busyRef.current=false;setBusy(false)}
+   }
+   function rememberInUrl(value){
+     const url=new URL(location.href);
+@@ -99,12 +109,18 @@
+   }
+   function clearPending(){try{localStorage.removeItem(storageKey)}catch{}}
+   function switchTrip(){
+-    clearPending();rememberInUrl('');setCode('');setTrip(null);setEditor(null);setMessage('');setErr('');
++    accessVersion.current++;
++    clearPending();rememberInUrl('');setCode('');forgetDevice();setMessage('');setErr('');
++  }
++  function revokeAccess(error){
++    switchTrip();setErr(error.message||'Your access to this group has ended.');
+   }
+   async function open(id){
++    const version=accessVersion.current;
+     const value=normalizeTripCode(id);
+     if(!value)throw Error('Enter the 12 letters and numbers from your Group ID.');
+     const result=await guestRequest(client,'guestTrip',value,null,null,device?.token);
++    if(version!==accessVersion.current)return;
+     rememberInUrl(value);clearPending();setTrip(result);setCode(displayTripCode(value));
+   }
+   useEffect(()=>{
+@@ -113,11 +129,31 @@
+     setBusy(true);busyRef.current=true;
+     guestRequest(client,'guestTrip',initialCode).then(result=>{
+       if(active){setTrip(result);rememberInUrl(initialCode);clearPending();}
+-    }).catch(e=>{if(active)setErr(e.message)}).finally(()=>{
++    }).catch(e=>{if(active){if(e.accessLost)revokeAccess(e);else setErr(e.message)}}).finally(()=>{
+       if(active){setBusy(false);busyRef.current=false;}
+     });
+     return ()=>{active=false};
+   },[client,identity,initialCode]);
++  useEffect(()=>{
++    if(!client||!identity||!hasTrip)return;
++    let active=true,checking=false;
++    const version=accessVersion.current;
++    async function check(){
++      if(document.visibilityState==='hidden'||checking)return;
++      checking=true;
++      try{await guestRequest(client,'guestTrip',normalizeTripCode(code));}
++      catch(error){if(active&&version===accessVersion.current&&error.accessLost)revokeAccess(error);}
++      finally{checking=false;}
++    }
++    const timer=setInterval(check,60000);
++    window.addEventListener('focus',check);
++    document.addEventListener('visibilitychange',check);
++    return ()=>{
++      active=false;clearInterval(timer);
++      window.removeEventListener('focus',check);
++      document.removeEventListener('visibilitychange',check);
++    };
++  },[client,identity,hasTrip,code]);
+   async function submit(e){
+     e.preventDefault();await run(async()=>{
+       const value=normalizeTripCode(code);
+@@ -149,11 +185,15 @@
+   });}
+   async function save(body){
+     if(busyRef.current)throw Error('A change is being saved.');
++    const version=accessVersion.current;
+     busyRef.current=true;setBusy(true);setErr('');
+     try{
+       const expense=editor.expense?body.expenses.find(e=>e.id===editor.expense.id):body.expenses.at(-1);
+       const saved=await guestRequest(client,'guestExpense',normalizeTripCode(code),trip,expense,device?.token);
+-      setTrip(saved);setEditor(null);setMessage('Expense saved.');
++      if(version===accessVersion.current){setTrip(saved);setEditor(null);setMessage('Expense saved.');}
++    }catch(error){
++      if(version===accessVersion.current&&error.accessLost)revokeAccess(error);
++      throw error;
+     }finally{busyRef.current=false;setBusy(false);}
+   }
+   const feedback=<>{err&&<p role="alert" className="feedback bad">{err}</p>}{message&&<p role="status" className="feedback okay">{message}</p>}</>;
+diff --git a/studio/src/guest-session.js b/studio/src/guest-session.js
+--- a/studio/src/guest-session.js
++++ b/studio/src/guest-session.js
+@@ -21,3 +21,11 @@
+   }
+   return () => { active = false; data.subscription.unsubscribe(); };
+ }
++
++// Read denials revoke the trip view. A rejected expense can still belong to
++// a readable trip, for example when an organizer closes it for new entries.
++export function lostGuestAccess(action, status, error) {
++  if (status === 401 || ["PGRST301", "PGRST303"].includes(error?.code)) return true;
++  if (["This trip is unavailable to this account.", "Sign in with your verified guest email."].includes(error?.message)) return true;
++  return ["guestTrip", "guestStatus"].includes(action) && (status === 403 || error?.code === "42501");
++}
+diff --git a/studio/tests/guest-session.test.mjs b/studio/tests/guest-session.test.mjs
+--- a/studio/tests/guest-session.test.mjs
++++ b/studio/tests/guest-session.test.mjs
+@@ -14,3 +14,20 @@
+   assert.deepEqual(ids,["first",null,"second"]);
+   assert.ok(unsubscribed);
+ });
++
++import {lostGuestAccess} from "../src/guest-session.js";
++
++test("an expired identity or a withdrawn trip assignment closes the guest desk",()=>{
++  for(const action of ["guestTrip","guestExpense","guestStatus"]){
++    assert.equal(lostGuestAccess(action,401,{}),true);
++    assert.equal(lostGuestAccess(action,403,{message:"This trip is unavailable to this account."}),true);
++  }
++  assert.equal(lostGuestAccess("guestTrip",403,{}),true);
++  assert.equal(lostGuestAccess("guestTrip",400,{code:"42501"}),true);
++});
++
++test("a closed trip, a revision conflict and a temporary outage preserve readable state",()=>{
++  assert.equal(lostGuestAccess("guestExpense",403,{code:"42501",message:"This trip is closed for entries."}),false);
++  assert.equal(lostGuestAccess("guestExpense",409,{code:"40001"}),false);
++  assert.equal(lostGuestAccess("guestTrip",503,{}),false);
++});

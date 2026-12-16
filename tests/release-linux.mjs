@@ -1,0 +1,117 @@
+// Local release drill. Supply the previous compiled dist path and a Caddy binary.
+import assert from "node:assert/strict";
+import {execFileSync,spawn} from "node:child_process";
+import {mkdtemp,readFile,writeFile,rm,cp,readlink} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {createServer} from "node:net";
+import path from "node:path";
+import {setTimeout as delay} from "node:timers/promises";
+import {createRequire} from "node:module";
+import {fileURLToPath} from "node:url";
+import {checkGuest} from "./guest-access-browser.mjs";
+const {chromium}=createRequire(import.meta.url)(process.env.BUDGET_PANDA_PLAYWRIGHT||"playwright");
+const pkg=fileURLToPath(new URL("../",import.meta.url));
+const oldDist=process.argv[2],caddy=process.env.BUDGET_PANDA_CADDY||"caddy";
+if(!oldDist)throw Error("Provide the previous release dist directory.");
+const dir=await mkdtemp(path.join(tmpdir(),"panda-upgrade-"));
+const root=path.join(dir,"www");
+const release=(...args)=>execFileSync("python3",[path.join(pkg,"deploy/linux/release.py"),"--root",root,...args],{stdio:"pipe"});
+const socket=createServer();
+await new Promise(resolve=>socket.listen(0,"127.0.0.1",resolve));
+const origin="http://127.0.0.1:"+socket.address().port;
+await new Promise(resolve=>socket.close(resolve));
+let processCaddy,browser;
+try{
+  release("stage","previous",oldDist);release("activate","previous");
+  release("stage","current-build",path.join(pkg,"dist"));release("stage","current-build",path.join(pkg,"dist"));
+  const damaged=path.join(dir,"incomplete");
+  await cp(path.join(pkg,"dist"),damaged,{recursive:true});
+  const css=(await readFile(path.join(damaged,"index.html"),"utf8")).match(/href="\.\/(assets\/[^"]+\.css)"/)[1];
+  await rm(path.join(damaged,css));
+  assert.throws(()=>release("stage","incomplete",damaged),/stylesheet/);
+  const asset=path.join(root,"shared",css);
+  const saved=await readFile(asset);
+  await rm(asset);
+  assert.throws(()=>release("activate","current-build"),/Shared asset missing/);
+  await writeFile(asset,"incomplete");
+  assert.throws(()=>release("activate","current-build"),/Shared asset missing/);
+  assert.equal(await readlink(path.join(root,"current")),"releases/previous");
+  await writeFile(asset,saved);
+  assert.throws(()=>release("stage","previous",path.join(pkg,"dist")));
+  console.log("Linux activation refused incomplete HTML dependencies and missing or changed shared CSS. The previous release remained selected.");
+  assert.throws(()=>release("activate","missing"));
+  const conf=path.join(dir,"Caddyfile");
+  await writeFile(conf,"{\n admin off\n}\n"+await readFile(path.join(pkg,"deploy/linux/Caddyfile"),"utf8"));
+  processCaddy=spawn(caddy,["run","--config",conf,"--adapter","caddyfile"],{env:{...process.env,BUDGET_PANDA_ROOT:root,BUDGET_PANDA_SITE:origin,XDG_DATA_HOME:path.join(dir,"data"),XDG_CONFIG_HOME:path.join(dir,"config")},stdio:"ignore"});
+  let ready=false;
+  for(let i=0;i<80&&!ready;i++){await delay(100);ready=await fetch(origin).then(r=>r.ok,()=>false);}
+  assert.ok(ready,"Caddy startup");
+  const scanFile=(await (await import("node:fs/promises")).readdir(path.join(pkg,"dist/assets"))).find(name=>name.startsWith("bp-scan-"));
+  const scan=await fetch(origin+"/assets/"+scanFile,{method:"HEAD"});
+  assert.equal(scan.status,200);assert.match(scan.headers.get("content-security-policy"),/wasm-unsafe-eval/);
+  console.log("Caddy applied the local receipt reader policy to its dedicated worker.");
+  const rules=JSON.parse(await readFile(path.join(pkg,"vercel.json"),"utf8")).headers;
+  const html=async()=>{
+    const r=await fetch(origin+"/");
+    assert.equal(r.status,200);
+    for(const header of rules[0].headers)assert.equal(r.headers.get(header.key),header.value);
+    assert.equal(r.headers.get("cache-control"),"no-store");
+    return r.text();
+  };
+  const entry=body=>body.match(/src="\.\/(assets\/[^"]+\.js)"/)[1];
+  const oldEntry=entry(await html());
+  assert.equal((await fetch(origin+"/index.html")).headers.get("cache-control"),"no-store");
+  browser=await chromium.launch({headless:true,executablePath:process.env.BUDGET_PANDA_CHROMIUM||undefined});
+  const ctx=await browser.newContext();
+  const page=await ctx.newPage();
+  page.setDefaultTimeout(7500);
+  await page.goto(origin+"/?workspace=device");
+  await page.getByRole("button",{name:"Add entry",exact:true}).click();
+  const dialog=page.getByRole("dialog",{name:"Ledger entry"});
+  await dialog.getByRole("button",{name:"Expense",exact:true}).click();
+  await dialog.locator("input[list]").fill("Release drill groceries");
+  await dialog.getByLabel(/Amount/).fill("112.50");
+  await dialog.getByRole("button",{name:"Save entry"}).click();
+  await dialog.waitFor({state:"hidden"});
+  const checkRow=async()=>{
+    await page.reload();
+    const tracker=page.getByRole("button",{name:"Tracker",exact:true}).first();
+    await tracker.click();
+    const rows=page.getByRole("row").filter({hasText:"Release drill groceries"});
+    await rows.first().waitFor();
+    assert.equal(await rows.count(),1);
+    assert.match(await rows.first().innerText(),/112\.5/);
+  };
+  await checkRow();
+  release("activate","current-build");
+  const nextEntry=entry(await html());
+  assert.notEqual(nextEntry,oldEntry);
+  for(const asset of [oldEntry,nextEntry]){
+    const r=await fetch(origin+"/"+asset);
+    assert.equal(r.status,200);
+    assert.equal(r.headers.get("cache-control"),"public, max-age=31536000, immutable");
+  }
+  for(const name of ["package.json","assets/missing.js","docs/","deploy/"])assert.equal((await fetch(origin+"/"+name)).status,404);
+  await checkRow();
+  await page.getByRole("button",{name:"Add entry",exact:true}).click();
+  await dialog.getByRole("button",{name:"Expense",exact:true}).click();
+  await dialog.getByRole("button",{name:"Receipt",exact:true}).click();
+  const png=await page.evaluate(()=>{const a=document.createElement("canvas");a.width=800;a.height=230;const x=a.getContext("2d");x.fillStyle="white";x.fillRect(0,0,800,230);x.font="bold 56px sans-serif";x.fillStyle="black";x.fillText("TOTAL 1250.00",60,135);return a.toDataURL().split(",")[1]});
+  await dialog.locator('input[type=file]').setInputFiles({name:'sample.png',mimeType:'image/png',buffer:Buffer.from(png,"base64")});
+  await dialog.getByRole("button",{name:/Use ₹1,250/}).waitFor({timeout:20000});
+  await dialog.getByRole("button",{name:"Cancel",exact:true}).click();
+  console.log("Linux: read a sample receipt with the web worker under actual response headers.");
+  await checkGuest(browser,origin);
+  release("activate","previous");
+  assert.equal(entry(await html()),oldEntry);
+  await checkRow();
+  release("activate","current-build");
+  assert.equal(entry(await html()),nextEntry);
+  await checkRow();
+  console.log("Linux: old and new entry bundles, cache policy, security headers, 404s and atomic labels passed. One expense survived upgrade, rollback and promotion on the same origin.");
+  await ctx.close();
+}finally{
+  if(browser)await browser.close();
+  if(processCaddy?.pid && processCaddy.exitCode===null){const exit=new Promise(resolve=>processCaddy.once("exit",resolve));processCaddy.kill();await exit;}
+  await rm(dir,{recursive:true,force:true});
+}

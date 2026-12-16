@@ -1,0 +1,275 @@
+3.2.0-rc1  |  Clean installation release test transcript
+Routine HTTP access events, build paths and runner-specific npm proxy warnings omitted.
+
+
+> budget-panda@3.2.0-rc.1 test:security
+> npm test && npm run test:db && node tests/index-plan.mjs
+
+
+> budget-panda@3.2.0-rc.1 test
+> node --test tests/*.test.mjs
+
+✔ family controls and account confirmations follow the signed-in role and current membership (681.042316ms)
+✔ obsidian text, buttons and keyboard focus retain accessible contrast (0.998137ms)
+✔ pearl text, buttons and keyboard focus retain accessible contrast (0.231565ms)
+✔ emerald text, buttons and keyboard focus retain accessible contrast (0.119929ms)
+✔ graphite text, buttons and keyboard focus retain accessible contrast (0.137075ms)
+✔ aurora text, buttons and keyboard focus retain accessible contrast (0.218736ms)
+✔ eclipse text, buttons and keyboard focus retain accessible contrast (1.038818ms)
+✔ cobalt text, buttons and keyboard focus retain accessible contrast (0.130525ms)
+✔ violet text, buttons and keyboard focus retain accessible contrast (0.081822ms)
+✔ forest text, buttons and keyboard focus retain accessible contrast (0.124175ms)
+✔ midnight text, buttons and keyboard focus retain accessible contrast (0.146819ms)
+✔ ocean text, buttons and keyboard focus retain accessible contrast (0.126568ms)
+✔ copper text, buttons and keyboard focus retain accessible contrast (0.108862ms)
+✔ deployment configuration takes precedence over device preferences, including custom origins (5.694342ms)
+✔ only HTTPS origins and public keys can be saved or tested (0.908113ms)
+✔ authenticated fetch stays on the selected origin and disables redirects and ambient cookies (2.615406ms)
+✔ callbacks remove codes, old token fragments and provider errors from browser history (0.910786ms)
+✔ installed SDK binds recovery exchange to its stored verifier and identifies the recovery flow (22.437583ms)
+✔ callbacks scrub isolated provider credentials and refuse ambiguous codes (1.05433ms)
+✔ each slice contains exactly the entries behind its displayed month, mode and total (1.884828ms)
+✔ zero-only types have no slice and narrow positive types retain their own geometry (0.575878ms)
+✔ only the typed public profile and three explicitly public values are defined for the client (2.600364ms)
+✔ the standalone site build strips private configuration and environment values (172.676357ms)
+✔ monthly allocations reconcile by owner, type and month, preserving paise (8.547232ms)
+✔ shared expenses keep payer and sharing on CSV export/import and monthly recurrence (1.637268ms)
+✔ password rotation is checked before granting the workspace (1.14132ms)
+✔ only server-confirmed cookie sessions are accepted (4.184483ms)
+✔ server-only provisioning validates credentials and recipient identity before sending (2.144163ms)
+✔ Month format and inclusive recurrence range are enforced (1.54383ms)
+✔ Saved installments remain unique, including edited and paid bills (0.94683ms)
+✔ Balances are manual snapshots. Ignore archives, goals and malformed values (0.47671ms)
+✔ Budget commitments reserve only the uncovered part of each matching plan (0.40268ms)
+✔ Currency uses decimal inputs and rounds once to paise (1.193278ms)
+✔ Receipt estimates prioritize totals over subtotals and change (0.49038ms)
+✔ Notes, tags and payment method survive edits without growing (0.41581ms)
+✔ Direct matches reduce transfers where possible and conserve all shares (0.710749ms)
+✔ itemized dinner assigns shared and individual dishes, tax and tip (2.444872ms)
+✔ single-paise items and extras conserve every paise (14.618675ms)
+✔ invalid receipt inputs are rejected (1.463049ms)
+✔ old trip documents keep their group type (0.131656ms)
+✔ guest links carry only public setup and keep household project storage separate (2.278013ms)
+✔ grouped trip categories retain existing choices (0.432875ms)
+✔ a guest invitation cannot redirect a configured deployment to a different project (0.663098ms)
+✔ an unfamiliar guest project requires consent before it can be saved or used (14.754648ms)
+✔ remembered guest project key rotation is explicit and leaves the old key intact when declined (0.983184ms)
+✔ guest desk follows sign-out and account changes and ignores late events after cleanup (2.472753ms)
+✔ an expired identity or a withdrawn trip assignment closes the guest desk (0.262261ms)
+✔ a closed trip, a revision conflict and a temporary outage preserve readable state (0.173569ms)
+✔ tracker intersects payer, sharing, type, search and inclusive paise bounds (3.407786ms)
+✔ tracker detects invalid ranges, distinguishes zero from no limit and does not mutate the ledger (8.236979ms)
+✔ CSV result set includes every matching page and preserves the chosen order (1.09431ms)
+✔ budget preview replaces the original occurrence only within its own month and allocation (0.474177ms)
+✔ quick entry validates positive rupees and initial dates (3.424441ms)
+✔ review aggregates paise, categories, and prior-only spending (0.880051ms)
+✔ bills and unsettled trips use the cutoff and net settlements (9.369697ms)
+✔ quick entry favors the member's most recent expense type (0.369421ms)
+✔ budget watch uses precise paise boundaries and handles plans of zero (0.177524ms)
+✔ budget watch preserves member scope, reconciles category variants and ranks attention first (0.435379ms)
+✔ weekly totals keep paise, exclude plans and stay inside the selected month (1.344933ms)
+✔ household spending includes each linked share and paid bill once; guest shares, settlements and unpaid bills stay out (3.081972ms)
+✔ correcting a trip date and amount moves the linked shares once and preserves repayments (0.948203ms)
+✔ an import sees the corrected date across months and merges a linked expense once (0.219607ms)
+✔ provisioning is restricted, idempotent and atomic and members join using verified email (1902.025135ms)
+✔ provisioning exposes only the supported operator instructions (4.171753ms)
+✔ the provisioning client sends only the six documented fields to the chosen HTTPS RPC (0.632042ms)
+✔ opt-in monthly entries support exceptions, effective changes, and stops without rewriting history (7.111593ms)
+✔ recurring expenses include their end month and preserve the end on amount changes (0.478623ms)
+✔ the first month can also be the last, and existing stop events preserve their endpoint (0.904067ms)
+✔ CSV outputs preserve exact data, rupees, formula protection, quoted delimiters and notes (7.495165ms)
+✔ sample works in any family and missing identifiers are stable, distinct and family scoped (11.804493ms)
+✔ legacy budget CSV requires selected month, matches member by name and handles groups of rupees (1.107119ms)
+✔ invalid rows reject the entire import with physical line numbers (0.834503ms)
+✔ ambiguous member names require IDs and exported IDs disambiguate safely (0.373717ms)
+✔ PDF handles page transitions, long notes and empty months (209.929242ms)
+✔ recurring CSV exports contain only the resolved dated occurrence (0.494036ms)
+✔ CSV import rejects oversized and abnormally wide inputs before preview (29.719769ms)
+✔ CSV protects full-width formula prefixes and preserves them on re-import (0.580995ms)
+✔ Former members remain in report totals and CSV permits only matching visible history (0.894212ms)
+✔ the public web policy restricts executable content, framing and form destinations (1.902313ms)
+✔ the HTML entry is served without storage and versioned assets can be reused (0.451853ms)
+✔ a Vite build publishes only the approved project settings, including when code enumerates its environment (361.939203ms)
+✔ provider diagnostics, object names and response details stay out of the UI (1.319555ms)
+✔ expected invitation, recovery, import and retry messages remain actionable (0.482109ms)
+✔ Trip IDs round-trip through typing, copy and share links (0.868033ms)
+✔ equal, weighted, percentage and exact splits conserve each paise (26.975903ms)
+✔ partial repayment reduces outstanding balances, preserving trip spend and snapshot privacy (3.429187ms)
+✔ Group import preserves shares and removes sign-in details and previous family links (1.288459ms)
+✔ a first visit offers both workspaces and a return visit resumes the chosen one (3.184134ms)
+✔ guest links, explicit cloud setup and authentication callbacks outrank a device preference (0.222912ms)
+✔ secure deployments and loopback development can initialize accounts (0.848073ms)
+✔ private IPv4 HTTP is limited to local groups and public HTTP cannot initialize the app (0.216653ms)
+ℹ tests 91
+ℹ suites 0
+ℹ pass 91
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2385.420411
+
+> budget-panda@3.2.0-rc.1 test:db
+> node tests/db-access.mjs
+
+Verified anonymous status routines, table and column privileges, row-level security and definer function configuration.
+Ledger RPC passed edits, stale snapshots, sharing changes, role checks and deletion.
+Organizer account was visible to the owner, absent from member results and protected against member edits.
+Verified the mapped guest response fields, participant privacy and the guest’s own expense on read and save.
+Verified account deletion, isolation, guest revocation, ownership succession and final household closure.
+Passed PostgreSQL integration checks for organizer permissions and concurrency, and for recurring schedules, setup, authentication scope, family isolation, invitations, master/member permissions and atomic import replay.
+Monthly ledger: authenticated PostgreSQL planner used hearth_month_records on 11,680 synthetic entries across 32 households; 30 rows matched.
+
+> budget-panda@3.2.0-rc.1 test:security:browser
+> npm run build && node tests/browser-storage.mjs
+
+
+> budget-panda@3.2.0-rc.1 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 1932 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/budget-panda.json                                        0.16 kB │ gzip:   0.15 kB
+dist/index.html                                               1.30 kB │ gzip:   0.61 kB
+dist/assets/dm-sans-latin-ext-wght-normal-BOFOeGcA.woff2     18.23 kB
+dist/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2         36.93 kB
+dist/assets/Identity-FvpQa1Zt.css                             1.10 kB │ gzip:   0.54 kB
+dist/assets/Trips-B7zQjqI1.css                                1.83 kB │ gzip:   0.83 kB
+dist/assets/MoneyTools-D_S2J4Gm.css                           5.52 kB │ gzip:   1.54 kB
+dist/assets/Trips-C57AquJ7.css                                8.11 kB │ gzip:   2.32 kB
+dist/assets/Welcome-DVG4p_YH.css                             15.27 kB │ gzip:   4.52 kB
+dist/assets/Workspace-OPObBvJ4.css                           15.59 kB │ gzip:   4.39 kB
+dist/assets/BudgetComparison-DQE9tXV1.css                    25.78 kB │ gzip:   6.00 kB
+dist/assets/index-BCa8H3Zq.css                               50.79 kB │ gzip:  12.55 kB
+dist/assets/users-round-ca-uGBgW.js                           0.25 kB │ gzip:   0.21 kB
+dist/assets/refresh-cw-BY3Gb4Ws.js                            0.32 kB │ gzip:   0.22 kB
+dist/assets/menu-y98Yu1z-.js                                  0.51 kB │ gzip:   0.30 kB
+dist/assets/fingerprint-BCQrLywe.js                           0.60 kB │ gzip:   0.35 kB
+dist/assets/shield-check-Ds_zvaZ9.js                          0.81 kB │ gzip:   0.46 kB
+dist/assets/TripFrame-lwI0Hhzd.js                             1.24 kB │ gzip:   0.57 kB
+dist/assets/family-auth-4ZHFgJzM.js                           1.40 kB │ gzip:   0.81 kB
+dist/assets/x-B2TOhbye.js                                     1.60 kB │ gzip:   0.70 kB
+dist/assets/DeviceGroups-ufsHtr04.js                          2.55 kB │ gzip:   1.31 kB
+dist/assets/BrowserWorkspace-DEUXx_5F.js                      3.94 kB │ gzip:   1.59 kB
+dist/assets/Identity-CoiDolsC.js                              5.08 kB │ gzip:   1.95 kB
+dist/assets/FamilyLogin-B3cEsDQX.js                           7.11 kB │ gzip:   2.30 kB
+dist/assets/browser-ledger-Bc24nRNw.js                        7.81 kB │ gzip:   3.20 kB
+dist/assets/TripGuest-DDIVLmUR.js                            11.90 kB │ gzip:   4.52 kB
+dist/assets/MoneyTools-C5jQfGmm.js                           13.14 kB │ gzip:   4.49 kB
+dist/assets/Welcome-Db6WTjhN.js                              14.36 kB │ gzip:   4.93 kB
+dist/assets/index-D090ysZ0.js                                16.43 kB │ gzip:   6.14 kB
+dist/assets/Account-DCoUCp31.js                              22.68 kB │ gzip:   8.30 kB
+dist/assets/purify.es-DxdA0B9h.js                            31.20 kB │ gzip:  12.02 kB
+dist/assets/Trips-BQZ5CgPH.js                                42.97 kB │ gzip:  14.59 kB
+dist/assets/BudgetComparison-Dov_3PTc.js                     62.71 kB │ gzip:  20.17 kB
+dist/assets/Workspace-VlphaNiI.js                            94.87 kB │ gzip:  32.17 kB
+dist/assets/index.es-Du4E9_9Z.js                            158.97 kB │ gzip:  53.06 kB
+dist/assets/dist-BcgKuJVw.js                                174.46 kB │ gzip:  46.31 kB
+dist/assets/html2canvas.esm-DXEQVQnt.js                     201.04 kB │ gzip:  47.43 kB
+dist/assets/index-DN9O0r3l.js                               255.87 kB │ gzip:  82.17 kB
+dist/assets/jspdf.es.min-C0J-dte5.js                        386.28 kB │ gzip: 126.41 kB
+✓ built in 2.85s
+Receipt OCR, attachment, amount confirmation, payment method and phone layout passed.
+Account, goal, subscription and marking an installment paid survived reload.
+Phone viewport simulated swipe, long press and calendar detail opened the right forms. Cancelling left the entry intact.
+Privacy cover, saved layout, search by tag, delete and undo with receipt passed.
+New design passed 14 widths, preview isolation, chart details, setup shortcuts, phone navigation, saved theme and returning workspace.
+Browser household created and all three entry types saved.
+Budget arc opened category entries. Tablet dashboard fit the viewport.
+Refresh, shared expenses, month isolation, one-month overrides and the recurrence end date passed.
+CSV preview rendered a literal label. Cancel and invalid replacement wrote zero rows. Confirmation and replay produced one entry.
+Local profiles, household name, CSV export, new import, replay and a PDF download passed.
+Group category detail, payer breakdown and spending timeline passed.
+A local bill was marked paid and a group expense split equally across two people.
+Replaying an export after a group share moved to another month wrote zero records.
+Profile isolation, workspace switching, mobile layout, concurrent writes and import rollback passed.
+Removing a browser profile retained its old share under a generic participant label.
+Confirmed erasure, storage-denied handling, persistence across a browser restart, zero backend requests and zero uncaught page errors.
+Guest browser: one approved expense used the authenticated POST envelope and expected revision.
+Guest browser: a temporary provider outage preserved the draft. A withdrawn assignment closed the draft, cleared the trip and removed its address parameter.
+Verified setup, login error, owner login, creation, edit, delete, invitation and sign-out after reload.
+Member invitation, private records, organizer outage, report safeguards, retry and sign-out passed.
+Group QR generated for the assigned guest flow with the matching group ID.
+Owner created a group, assigned a guest email and obtained the server-generated ID in the UI.
+Recovery link, verifier exchange, URL cleanup, reload isolation, password save and fresh login passed.
+Assigned guest signed in by simulated email, saved a split in PostgreSQL and signed out. No trip reopened.
+Second browser owner confirmed removal through Family and signed out.
+After family removal the active member editor and household closed on return to the tab.
+Test member login ended. Last owner confirmed self-deletion and family closure in Settings.
+Linux activation refused incomplete HTML dependencies and missing or changed shared CSS. The previous release remained selected.
+Caddy applied the local receipt reader policy to its dedicated worker.
+Linux: read a sample receipt with the web worker under actual response headers.
+Guest browser: one approved expense used the authenticated POST envelope and expected revision.
+Guest browser: a temporary provider outage preserved the draft. A withdrawn assignment closed the draft, cleared the trip and removed its address parameter.
+Linux: old and new entry bundles, cache policy, security headers, 404s and atomic labels passed. One expense survived upgrade, rollback and promotion on the same origin.
+
+> budget-panda@3.2.0-rc.1 test:platform
+> npm --prefix infra test
+
+
+> budget-panda-admin@3.2.0-rc.1 test
+> node --test test/*.test.mjs
+
+✔ refuse cloud secret (14.33935ms)
+✔ refuse unexpected client option (0.794348ms)
+✔ refuse unencrypted remote host (0.268993ms)
+✔ refuse short session password (0.297034ms)
+✔ refuse transport collision (0.250195ms)
+✔ refuse wrong identity (0.196644ms)
+✔ refuse bad storage (0.255241ms)
+✔ refuse anonymous root (0.263164ms)
+✔ refuse insecure endpoint (0.303404ms)
+✔ refuse remote object origin (0.513037ms)
+✔ refuse disabled currency (0.181712ms)
+✔ refuse unknown zone (0.221932ms)
+✔ refuse unsupported language (0.251116ms)
+✔ managed configuration projection (0.894368ms)
+✔ self-hosted configuration projection (0.288952ms)
+✔ browser configuration projection (0.212508ms)
+✔ postgres configuration projection (0.268942ms)
+✔ storage key binding and migration verification (8.984659ms)
+✔ localization fallback, currency conversion and no missing-rate relabel (2.842322ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 160.058521
+Optional Supabase SQL replay, regional settings, private object insert/read/delete, immutable receipt and unrelated public bucket preserved.
+
+> budget-panda@3.2.0-rc.1 build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 1932 modules transformed.
+
+Use --emptyOutDir to override.
+
+rendering chunks...
+computing gzip size...
+✓ built in 2.99s
+
+> budget-panda@3.2.0-rc.1 test:postgres
+> node infra/test/standalone.mjs
+
+PostgreSQL, GoTrue and PostgREST up. Idempotent schema replay passed.
+Four separate identities. Two families, private reads and writes, guest isolation, membership, CORS and admin route isolation passed.
+Workspace inheritance and currency protection passed. Encrypted receipt upload, invalid format, cross-user denial, download and removal passed.
+Record ID reuse rotates the object key. Sharing a row cannot expose its private receipt.
+Verified encrypted pg_dump and empty-database restore, dry-run rollback, nonempty refusal and portable import.
+Guest assignment and balanced expense verified on live local API.
+Private SMTP, PKCE password recovery, expiry after 16 minutes, password change and replay rejection passed.
+Chromium full stack sign-in, region save, Tamil navigation, USD report, reload, three widths and logout passed.
+One-time invitation, account verification and password setup passed.
+Device inventory scoped to user. Selective logout, refresh invalidation and current device protection passed.
+Real authenticator enrollment, challenge, AAL1 refusal and AAL2 financial access passed.
+Member self-removal invalidated the active session without deleting the family.
+Sign-out, remote session invalidation, second-factor gate and bounded request limit passed.
+Independent invitation-only stack passed. MFA required, public signup denied and guest and member features restricted.
+found 0 vulnerabilities
+found 0 vulnerabilities

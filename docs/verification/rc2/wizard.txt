@@ -1,0 +1,8 @@
+Valid configuration · postgres
+Valid configuration · postgres
+Valid configuration · managed
+Valid configuration · postgres
+native wizard checked. Mode 0600 and overwrite refusal passed.
+compose wizard checked. Mode 0600 and overwrite refusal passed.
+static wizard checked. Mode 0600 and overwrite refusal passed.
+ecs wizard checked. Mode 0600 and overwrite refusal passed.

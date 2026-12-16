@@ -1,0 +1,46 @@
+.comparison-list {display: grid; gap: 10px; padding: 0 clamp(12px,2vw,22px) 22px;}
+.category-comparison {--category-color: var(--positive); --category-tint: var(--positive-surface); min-width: 0; border: 1px solid var(--line); border-radius: 13px; background: var(--white);}
+.category-comparison[data-status="over"], .category-comparison[data-status="unplanned"] {--category-color: var(--negative); --category-tint: var(--negative-surface);}
+.category-comparison[data-status="near"], .category-comparison[data-status="full"] {--category-color: var(--warning); --category-tint: var(--warning-surface);}
+.comparison-toggle {display: grid; width: 100%; grid-template-columns: minmax(100px,1fr) minmax(215px,1.15fr) 20px; align-items: center; gap: 9px 14px; padding: 14px 16px; text-align: left; color: var(--ink); border-radius: inherit;}
+.comparison-toggle:hover,.comparison-toggle[aria-expanded="true"] {background: var(--muted-surface);}
+.comparison-category {display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-width: 0;}
+.comparison-category strong,.comparison-numbers b {overflow-wrap: anywhere;}
+.budget-status {background: var(--category-tint); color: var(--category-color); border-radius: 6px; padding: 3px 7px; font-size: .76rem; font-weight: 600;}
+.comparison-numbers {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; font-variant-numeric: tabular-nums;}
+.comparison-numbers small {display: block; font-size: .77rem; color: var(--soft);}
+.comparison-numbers b {font-size: .92rem;}
+.comparison-chevron {color: var(--soft);}
+.comparison-toggle[aria-expanded="true"] .comparison-chevron {transform: rotate(180deg);}
+.comparison-meter {grid-column: 1/-1; height: 3px; border-radius: 4px; overflow: hidden; background: var(--track);}
+.comparison-meter span {display: block; height: 100%; background: var(--category-color); opacity: .74;}
+.comparison-detail {border-top: 1px solid var(--line); min-width: 0;}
+.comparison-detail-heading {display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 12px 16px; color: var(--soft); font-size: .85rem;}
+.comparison-detail-heading span {margin-left: auto;}
+.comparison-detail>.btn {margin: 10px 16px;}
+@media (max-width: 850px) {
+  .comparison-toggle {grid-template-columns: minmax(0,1fr) 18px; padding: 12px;}
+  .comparison-chevron {grid-column: 2; grid-row: 1;}
+  .comparison-numbers {grid-column: 1/-1; grid-row: 2;}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .comparison-chevron {transition: transform .18s var(--ease-settle);}
+  .comparison-detail {animation: surface-arrive .18s var(--ease-settle);}
+}
+.comparison-filters {padding: 0 clamp(12px,2vw,22px) 14px;}
+
+.ledger-refine,.ledger-range,.result-totals {margin:0 clamp(12px,2vw,22px) 14px}
+.ledger-refine,.ledger-range {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ledger-refine label {display:flex;align-items:center;gap:6px;color:var(--soft)}
+.ledger-refine select,.ledger-range input {font:inherit;color:var(--ink);min-height:38px;border:1px solid var(--line);border-radius:8px;background-color:var(--white);padding:6px 10px;max-width:100%}
+.ledger-range {padding:12px;background:var(--muted-surface);border-radius:10px}
+.ledger-range label {flex:1 1 120px;display:grid;gap:4px;max-width:220px;color:var(--soft);font-size:.88rem}
+.ledger-range input {width:100%}
+.result-export {margin-inline-start:auto}
+.result-totals {display:flex;flex-wrap:wrap;gap:8px 0;padding:10px 0;border-block:1px solid var(--line)}
+.result-totals div {flex:1;min-width:90px;padding:0 12px;border-inline-start:1px solid var(--line)}
+.result-totals div:first-child {border:0}
+.result-totals dt {color:var(--soft);font-size:.85rem}
+.result-totals dd {margin:2px 0 0;font-size:1.05rem;font-weight:650;font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:anywhere}
+.range-error {margin:0 18px 12px;color:var(--negative)}
+@media (max-width:600px) {.ledger-refine select,.ledger-range input,.ledger-refine button {min-height:44px}.result-export {margin-inline-start:0}.ledger-range input{font-size:16px}.watch-categories button{min-height:44px}}

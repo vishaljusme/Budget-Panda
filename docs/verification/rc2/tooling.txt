@@ -1,0 +1,8 @@
+Environment  |  Debian Linux 13, AMD64, Node 24.24.0, Playwright 1.62.1 and axe-core 4.11.1
+Build        |  Clean root and infra lockfile installs from cache. Two production builds of the default profile matched byte for byte.
+Gateway      |  PostgreSQL 17 in a disposable cluster. GoTrue v2.199.0 and PostgREST 16.8 Linux x86-64 binary archives verified by SHA-256.
+Caddy        |  Standalone configuration validation with a synthetic hostname passed. Real local Caddy served the static upgrade and rollback test.
+IaC          |  CloudFormation cfn-lint 1.63.0, us-east-1, exit status 0. No AWS resource created. Compose YAML parsed, Docker daemon excluded.
+Guide links  |  Root and platform relative document references verified. Local Chromium at 375px produced both repo links, rejected a deployed URL and did not navigate externally.
+Checks       |  Bash syntax, module syntax, public projections, minimal receipt policies and no private signing files in the package.
+Limitations  |  Read docs/platform/Release.md. No production authorization, remote testing, Android hardware or production rollout implied.

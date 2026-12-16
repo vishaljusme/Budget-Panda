@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Budget-Panda · Deployment links</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#122d29;font:16px/1.55 system-ui,sans-serif;min-height:100dvh;display:grid;place-items:center;padding:20px}main{max-width:650px;padding:clamp(24px,6vw,50px);background:white;border-radius:22px;box-shadow:0 18px 70px #002b1910}header{display:flex;align-items:center;gap:.8rem;font-weight:750}h1{font-size:clamp(1.6rem,5vw,2.5rem);letter-spacing:-.04em;line-height:1.15}p,small{color:#455c58}label{display:block;font-weight:650;margin-top:1.4rem}input,textarea{background:#fafcfb;border:1px solid #c1ceca;width:100%;padding:14px;margin-top:6px;border-radius:10px;font:inherit}textarea{font:13px/1.5 monospace}nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}a{font-weight:650;color:white;background:#135e46;text-align:center;text-decoration:none;padding:12px 20px;border-radius:10px;flex:auto}a+a{background:#17222a}a:focus-visible,input:focus-visible{outline:3px solid #2b8b70;outline-offset:4px}[hidden]{display:none}small{display:block;margin-top:12px}
+</style>
+<main><header><img src="../../public/panda-mark.webp" width="42" height="42" alt=""> Budget-Panda</header>
+<h1>Deploy your web workspace</h1><p>Use a public GitHub repository with the project files at its root. Each button opens the provider’s own authorization screen. This page works offline until you choose a provider.</p>
+<label for="repo">GitHub repository URL</label><input id="repo" placeholder="https://github.com/owner/repository" type="url" autocomplete="off" spellcheck="false">
+<small id="note" role="status">A deployed website address cannot be used as a source repository.</small>
+<section hidden><nav><a target="_blank" rel="noreferrer noopener">Deploy to Cloudflare</a><a target="_blank" rel="noreferrer noopener">Deploy with Vercel</a></nav><label for="code">Copy the buttons into your GitHub README</label><textarea id="code" rows="7" readonly></textarea></section>
+<p>For shared budgets, provision Supabase separately and set the two public build variables before publishing. Keep all administrative keys out of Git and hosting build settings.</p></main>
+<script>
+const repo=document.querySelector("input"),box=document.querySelector("section"),[cf,v]=document.querySelectorAll("a");
+repo.oninput=()=>{
+ const s=repo.value.trim().replace(/\/$/,"").replace(/\.git$/,"");
+ box.hidden=!/^https:\/\/github\.com\/[\w-]+\/[a-z0-9][a-z0-9_.-]*$/i.test(s);
+ if(box.hidden)return;
+ cf.href="https://deploy.workers.cloudflare.com/?url="+encodeURIComponent(s);
+ v.href="https://vercel.com/new/clone?repository-url="+encodeURIComponent(s)+"&env=VITE_SUPABASE_URL,VITE_SUPABASE_PUBLISHABLE_KEY";
+ document.querySelector("textarea").value="[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)]("+cf.href+")\n\n[![Deploy with Vercel](https://vercel.com/button)]("+v.href+")";
+};
+</script></html>

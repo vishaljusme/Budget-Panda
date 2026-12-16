@@ -1,0 +1,11 @@
+Android 3.2.0-rc2. Build Tools 35.0.0. SDK 35. Java 21. Source/target 8 compatibility flags emitted obsolete-option and deprecation warnings. Zipalign verification passed.
+40 Android address cases passed
+44 Android workspace checks passed
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Signer #1 certificate SHA-256 digest: a883ddfb0ada9c0e6c1fd2bf1a5be134d298e1fae51ff792522a574c145b51f1
+Signer #1 public key SHA-256 digest: 31102c143c3cfb8e516e376f58d9e157a11a81f7f2e4a7b03e4f442b27cec9c0
+Manifest package app.budgetpanda.securelauncher. Version 6, previous 5. Same package and certificate as RC1. Physical device testing pending.

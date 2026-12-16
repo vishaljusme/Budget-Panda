@@ -1,0 +1,2246 @@
+diff --git a/drizzle/0007_guest_request_receipts.sql b/drizzle/0007_guest_request_receipts.sql
+new file mode 100644
+--- /dev/null
++++ b/drizzle/0007_guest_request_receipts.sql
+@@ -0,0 +1,5 @@
++-- Preserve the acknowledgement window of requests already pending during rollout.
++INSERT OR IGNORE INTO host_trip_devices(id,token_hash,trip_code,participant,email,label,state,requested,expires)
++SELECT 'receipt:' || id, 'receipt:' || token_hash, 'receipt:' || trip_code, '', '', '', 'receipt', requested, expires
++FROM host_trip_devices
++WHERE state='pending' AND expires>CAST(strftime('%s','now') AS INTEGER)*1000;
+diff --git a/drizzle/meta/0007_snapshot.json b/drizzle/meta/0007_snapshot.json
+new file mode 100644
+--- /dev/null
++++ b/drizzle/meta/0007_snapshot.json
+@@ -0,0 +1,783 @@
++{
++  "version": "6",
++  "dialect": "sqlite",
++  "id": "b33c7588-5c8c-416d-8744-2c8353cbad18",
++  "prevId": "2ea8d088-0763-498b-846c-57132920230b",
++  "tables": {
++    "budgets": {
++      "name": "budgets",
++      "columns": {
++        "month": {
++          "name": "month",
++          "type": "text",
++          "primaryKey": true,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "plan": {
++          "name": "plan",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "version": {
++          "name": "version",
++          "type": "integer",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        }
++      },
++      "indexes": {},
++      "foreignKeys": {},
++      "compositePrimaryKeys": {},
++      "uniqueConstraints": {},
++      "checkConstraints": {}
++    },
++    "host_families": {
++      "name": "host_families",
++      "columns": {
++        "id": {
++          "name": "id",
++          "type": "text",
++          "primaryKey": true,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "name": {
++          "name": "name",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "name_key": {
++          "name": "name_key",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "starter_owner": {
++          "name": "starter_owner",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": false,
++          "autoincrement": false
++        },
++        "initialized": {
++          "name": "initialized",
++          "type": "integer",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false,
++          "default": 1
++        },
++        "migrated": {
++          "name": "migrated",
++          "type": "integer",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false,
++          "default": 1
++        }
++      },
++      "indexes": {
++        "host_families_name_key_unique": {
++          "name": "host_families_name_key_unique",
++          "columns": [
++            "name_key"
++          ],
++          "isUnique": true
++        }
++      },
++      "foreignKeys": {},
++      "compositePrimaryKeys": {},
++      "uniqueConstraints": {},
++      "checkConstraints": {}
++    },
++    "host_imports": {
++      "name": "host_imports",
++      "columns": {
++        "family_id": {
++          "name": "family_id",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "month": {
++          "name": "month",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        }
++      },
++      "indexes": {},
++      "foreignKeys": {
++        "host_imports_family_id_host_families_id_fk": {
++          "name": "host_imports_family_id_host_families_id_fk",
++          "tableFrom": "host_imports",
++          "tableTo": "host_families",
++          "columnsFrom": [
++            "family_id"
++          ],
++          "columnsTo": [
++            "id"
++          ],
++          "onDelete": "no action",
++          "onUpdate": "no action"
++        }
++      },
++      "compositePrimaryKeys": {
++        "host_imports_family_id_month_pk": {
++          "columns": [
++            "family_id",
++            "month"
++          ],
++          "name": "host_imports_family_id_month_pk"
++        }
++      },
++      "uniqueConstraints": {},
++      "checkConstraints": {}
++    },
++    "host_limits": {
++      "name": "host_limits",
++      "columns": {
++        "key": {
++          "name": "key",
++          "type": "text",
++          "primaryKey": true,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "count": {
++          "name": "count",
++          "type": "integer",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "expires": {
++          "name": "expires",
++          "type": "integer",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        }
++      },
++      "indexes": {
++        "host_limit_expiry": {
++          "name": "host_limit_expiry",
++          "columns": [
++            "expires"
++          ],
++          "isUnique": false
++        }
++      },
++      "foreignKeys": {},
++      "compositePrimaryKeys": {},
++      "uniqueConstraints": {},
++      "checkConstraints": {}
++    },
++    "host_members": {
++      "name": "host_members",
++      "columns": {
++        "id": {
++          "name": "id",
++          "type": "text",
++          "primaryKey": true,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "family_id": {
++          "name": "family_id",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "name": {
++          "name": "name",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "name_key": {
++          "name": "name_key",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "email": {
++          "name": "email",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": false,
++          "autoincrement": false
++        },
++        "role": {
++          "name": "role",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "password_hash": {
++          "name": "password_hash",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "must_change": {
++          "name": "must_change",
++          "type": "integer",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false,
++          "default": 1
++        },
++        "enabled": {
++          "name": "enabled",
++          "type": "integer",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false,
++          "default": 1
++        },
++        "auth_version": {
++          "name": "auth_version",
++          "type": "integer",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false,
++          "default": 1
++        }
++      },
++      "indexes": {
++        "host_member_names": {
++          "name": "host_member_names",
++          "columns": [
++            "family_id",
++            "name_key"
++          ],
++          "isUnique": true
++        }
++      },
++      "foreignKeys": {
++        "host_members_family_id_host_families_id_fk": {
++          "name": "host_members_family_id_host_families_id_fk",
++          "tableFrom": "host_members",
++          "tableTo": "host_families",
++          "columnsFrom": [
++            "family_id"
++          ],
++          "columnsTo": [
++            "id"
++          ],
++          "onDelete": "no action",
++          "onUpdate": "no action"
++        }
++      },
++      "compositePrimaryKeys": {},
++      "uniqueConstraints": {},
++      "checkConstraints": {}
++    },
++    "host_organizer_docs": {
++      "name": "host_organizer_docs",
++      "columns": {
++        "family_id": {
++          "name": "family_id",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "id": {
++          "name": "id",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "revision": {
++          "name": "revision",
++          "type": "integer",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "trip_code": {
++          "name": "trip_code",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": false,
++          "autoincrement": false
++        },
++        "body": {
++          "name": "body",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        }
++      },
++      "indexes": {
++        "host_trip_code_unique": {
++          "name": "host_trip_code_unique",
++          "columns": [
++            "trip_code"
++          ],
++          "isUnique": true
++        }
++      },
++      "foreignKeys": {
++        "host_organizer_docs_family_id_host_families_id_fk": {
++          "name": "host_organizer_docs_family_id_host_families_id_fk",
++          "tableFrom": "host_organizer_docs",
++          "tableTo": "host_families",
++          "columnsFrom": [
++            "family_id"
++          ],
++          "columnsTo": [
++            "id"
++          ],
++          "onDelete": "cascade",
++          "onUpdate": "no action"
++        }
++      },
++      "compositePrimaryKeys": {
++        "host_organizer_docs_family_id_id_pk": {
++          "columns": [
++            "family_id",
++            "id"
++          ],
++          "name": "host_organizer_docs_family_id_id_pk"
++        }
++      },
++      "uniqueConstraints": {},
++      "checkConstraints": {}
++    },
++    "host_records": {
++      "name": "host_records",
++      "columns": {
++        "id": {
++          "name": "id",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "family_id": {
++          "name": "family_id",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "member_id": {
++          "name": "member_id",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": false,
++          "autoincrement": false
++        },
++        "kind": {
++          "name": "kind",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "date": {
++          "name": "date",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "body": {
++          "name": "body",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        }
++      },
++      "indexes": {
++        "host_records_month": {
++          "name": "host_records_month",
++          "columns": [
++            "family_id",
++            "date"
++          ],
++          "isUnique": false
++        }
++      },
++      "foreignKeys": {
++        "host_records_family_id_host_families_id_fk": {
++          "name": "host_records_family_id_host_families_id_fk",
++          "tableFrom": "host_records",
++          "tableTo": "host_families",
++          "columnsFrom": [
++            "family_id"
++          ],
++          "columnsTo": [
++            "id"
++          ],
++          "onDelete": "no action",
++          "onUpdate": "no action"
++        },
++        "host_records_member_id_host_members_id_fk": {
++          "name": "host_records_member_id_host_members_id_fk",
++          "tableFrom": "host_records",
++          "tableTo": "host_members",
++          "columnsFrom": [
++            "member_id"
++          ],
++          "columnsTo": [
++            "id"
++          ],
++          "onDelete": "no action",
++          "onUpdate": "no action"
++        }
++      },
++      "compositePrimaryKeys": {
++        "host_records_family_id_id_pk": {
++          "columns": [
++            "family_id",
++            "id"
++          ],
++          "name": "host_records_family_id_id_pk"
++        }
++      },
++      "uniqueConstraints": {},
++      "checkConstraints": {}
++    },
++    "host_series": {
++      "name": "host_series",
++      "columns": {
++        "id": {
++          "name": "id",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "family_id": {
++          "name": "family_id",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "member_id": {
++          "name": "member_id",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": false,
++          "autoincrement": false
++        },
++        "kind": {
++          "name": "kind",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "events": {
++          "name": "events",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "revision": {
++          "name": "revision",
++          "type": "integer",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        }
++      },
++      "indexes": {},
++      "foreignKeys": {
++        "host_series_family_id_host_families_id_fk": {
++          "name": "host_series_family_id_host_families_id_fk",
++          "tableFrom": "host_series",
++          "tableTo": "host_families",
++          "columnsFrom": [
++            "family_id"
++          ],
++          "columnsTo": [
++            "id"
++          ],
++          "onDelete": "no action",
++          "onUpdate": "no action"
++        },
++        "host_series_member_id_host_members_id_fk": {
++          "name": "host_series_member_id_host_members_id_fk",
++          "tableFrom": "host_series",
++          "tableTo": "host_members",
++          "columnsFrom": [
++            "member_id"
++          ],
++          "columnsTo": [
++            "id"
++          ],
++          "onDelete": "no action",
++          "onUpdate": "no action"
++        }
++      },
++      "compositePrimaryKeys": {
++        "host_series_family_id_id_pk": {
++          "columns": [
++            "family_id",
++            "id"
++          ],
++          "name": "host_series_family_id_id_pk"
++        }
++      },
++      "uniqueConstraints": {},
++      "checkConstraints": {}
++    },
++    "host_sessions": {
++      "name": "host_sessions",
++      "columns": {
++        "hash": {
++          "name": "hash",
++          "type": "text",
++          "primaryKey": true,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "member_id": {
++          "name": "member_id",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "visitor": {
++          "name": "visitor",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "expires": {
++          "name": "expires",
++          "type": "integer",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "auth_version": {
++          "name": "auth_version",
++          "type": "integer",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        }
++      },
++      "indexes": {
++        "host_session_member": {
++          "name": "host_session_member",
++          "columns": [
++            "member_id"
++          ],
++          "isUnique": false
++        },
++        "host_session_expiry": {
++          "name": "host_session_expiry",
++          "columns": [
++            "expires"
++          ],
++          "isUnique": false
++        }
++      },
++      "foreignKeys": {
++        "host_sessions_member_id_host_members_id_fk": {
++          "name": "host_sessions_member_id_host_members_id_fk",
++          "tableFrom": "host_sessions",
++          "tableTo": "host_members",
++          "columnsFrom": [
++            "member_id"
++          ],
++          "columnsTo": [
++            "id"
++          ],
++          "onDelete": "cascade",
++          "onUpdate": "no action"
++        }
++      },
++      "compositePrimaryKeys": {},
++      "uniqueConstraints": {},
++      "checkConstraints": {}
++    },
++    "host_trip_sessions": {
++      "name": "host_trip_sessions",
++      "columns": {
++        "token_hash": {
++          "name": "token_hash",
++          "type": "text",
++          "primaryKey": true,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "trip_code": {
++          "name": "trip_code",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "participant": {
++          "name": "participant",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "verifier": {
++          "name": "verifier",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "expires": {
++          "name": "expires",
++          "type": "integer",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        }
++      },
++      "indexes": {
++        "host_trip_sessions_expiry": {
++          "name": "host_trip_sessions_expiry",
++          "columns": [
++            "expires"
++          ],
++          "isUnique": false
++        }
++      },
++      "foreignKeys": {},
++      "compositePrimaryKeys": {},
++      "uniqueConstraints": {},
++      "checkConstraints": {}
++    },
++    "host_trip_devices": {
++      "name": "host_trip_devices",
++      "columns": {
++        "id": {
++          "name": "id",
++          "type": "text",
++          "primaryKey": true,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "token_hash": {
++          "name": "token_hash",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "trip_code": {
++          "name": "trip_code",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "participant": {
++          "name": "participant",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "email": {
++          "name": "email",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "label": {
++          "name": "label",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "state": {
++          "name": "state",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "requested": {
++          "name": "requested",
++          "type": "integer",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        },
++        "expires": {
++          "name": "expires",
++          "type": "integer",
++          "primaryKey": false,
++          "notNull": true,
++          "autoincrement": false
++        }
++      },
++      "indexes": {
++        "host_trip_devices_token_hash_unique": {
++          "name": "host_trip_devices_token_hash_unique",
++          "columns": [
++            "token_hash"
++          ],
++          "isUnique": true
++        },
++        "host_trip_device_list": {
++          "name": "host_trip_device_list",
++          "columns": [
++            "trip_code",
++            "expires"
++          ],
++          "isUnique": false
++        },
++        "host_trip_device_expiry": {
++          "name": "host_trip_device_expiry",
++          "columns": [
++            "expires"
++          ],
++          "isUnique": false
++        }
++      },
++      "foreignKeys": {},
++      "compositePrimaryKeys": {},
++      "uniqueConstraints": {},
++      "checkConstraints": {}
++    }
++  },
++  "views": {},
++  "enums": {},
++  "_meta": {
++    "schemas": {},
++    "tables": {},
++    "columns": {}
++  },
++  "internal": {
++    "indexes": {}
++  }
++}
+diff --git a/drizzle/meta/_journal.json b/drizzle/meta/_journal.json
+--- a/drizzle/meta/_journal.json
++++ b/drizzle/meta/_journal.json
+@@ -50,6 +50,13 @@
+       "when": 1796281803313,
+       "tag": "0006_trip_device_approval",
+       "breakpoints": true
++    },
++    {
++      "idx": 7,
++      "version": "6",
++      "when": 1796774400000,
++      "tag": "0007_guest_request_receipts",
++      "breakpoints": true
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/lib/family/trip-guest.mjs b/lib/family/trip-guest.mjs
+--- a/lib/family/trip-guest.mjs
++++ b/lib/family/trip-guest.mjs
+@@ -43,13 +43,16 @@
+   const doc=code && await db.prepare("SELECT id,revision FROM host_organizer_docs WHERE trip_code=? AND family_id=? AND json_extract(body,'$.kind')='trip'").bind(code,account.family_id).first();
+   if(!doc)deny();
+   if(input.action==="guestDevices"){
+-    const rows=await db.prepare("SELECT id,participant,label,state,requested,expires FROM host_trip_devices WHERE trip_code=? AND expires>? ORDER BY requested DESC").bind(code,Date.now()).all();
++    const rows=await db.prepare("SELECT id,participant,label,state,requested,expires FROM host_trip_devices WHERE trip_code=? AND state IN ('pending','approved') AND expires>? ORDER BY requested DESC").bind(code,Date.now()).all();
+     return rows.results;
+   }
+   if(!validId(input.deviceId))deny();
+   if(input.action==="guestApprove"){
+     const now=Date.now();
+-    const result=await db.prepare("UPDATE host_trip_devices SET state='approved',expires=? WHERE id=? AND trip_code=? AND state='pending' AND expires>?").bind(now+approvedLifetime,input.deviceId,code,now).run();
++    const [result]=await db.batch([
++      db.prepare("UPDATE host_trip_devices SET state='approved',expires=? WHERE id=? AND trip_code=? AND state='pending' AND expires>?").bind(now+approvedLifetime,input.deviceId,code,now),
++      db.prepare("DELETE FROM host_trip_devices WHERE id=? AND state='receipt' AND EXISTS (SELECT 1 FROM host_trip_devices WHERE id=? AND trip_code=? AND state='approved')").bind("receipt:"+input.deviceId,input.deviceId,code),
++    ]);
+     if(!result.meta.changes)reject(409,"This request expired or was already handled. Refresh the list.");
+   }else if(input.action==="guestRevoke"){
+     await db.prepare("DELETE FROM host_trip_devices WHERE id=? AND trip_code=?").bind(input.deviceId,code).run();
+@@ -61,35 +64,51 @@
+   const code=normalizeTripCode(input.tripCode);
+   const tokenHash=typeof input.guestSession==="string" && /^[a-f0-9]{64}$/.test(input.guestSession) ? digest(input.guestSession) : "";
+   if(input.action==="guestLogout"){
+-    if(tokenHash)await db.prepare("DELETE FROM host_trip_devices WHERE token_hash=?").bind(tokenHash).run();
++    if(tokenHash)await db.prepare("DELETE FROM host_trip_devices WHERE token_hash IN (?,?)").bind(tokenHash,"receipt:"+tokenHash).run();
+     return {signedOut:true};
+   }
+   const requesting=input.action==="guestRequest";
+   if(requesting)await takeLimit(db,"trip-request/"+source,30,900000);
+   if(!code || (!requesting && !tokenHash))deny();
++  const now=Date.now();
++  // Receipt-only tokens are scoped outside real trip codes and can never be approved.
++  const receiptScope="receipt:"+code;
++  if(requesting){
++    const email=typeof input.email==="string"?input.email.trim().toLowerCase():"";
++    const label=typeof input.deviceLabel==="string"?input.deviceLabel.trim().slice(0,60):"";
++    if(!email || email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) reject(400,"Enter a valid email address.");
++    if(!label)reject(400,"Enter a name for this device.");
++    const doc=await db.prepare("SELECT revision,body FROM host_organizer_docs WHERE trip_code=?").bind(code).first();
++    const person=doc && assigned(JSON.parse(doc.body),email);
++    const token=randomBytes(32).toString("hex"),hash=digest(token),expires=now+pendingLifetime;
++    const requestId=randomUUID();
++    const ops=[db.prepare("DELETE FROM host_trip_devices WHERE token_hash IN (SELECT token_hash FROM host_trip_devices WHERE expires<=? ORDER BY expires LIMIT 96)").bind(now)];
++    if(person){
++      ops.push(db.prepare("INSERT INTO host_trip_devices(id,token_hash,trip_code,participant,email,label,state,requested,expires) SELECT ?,?,?,?,?,?,'pending',?,? FROM host_organizer_docs WHERE trip_code=? AND revision=? AND (SELECT count(*) FROM host_trip_devices WHERE trip_code=? AND participant=? AND state='pending' AND expires>?)<8")
++        .bind(requestId,hash,code,person.id,email,label,now,expires,code,doc.revision,code,person.id,now));
++    }
++    // Keep public acknowledgement independent of private approval, decline and reassignment.
++    ops.push(db.prepare("INSERT INTO host_trip_devices(id,token_hash,trip_code,participant,email,label,state,requested,expires) VALUES(?,?,?,'','','','receipt',?,?)")
++      .bind("receipt:"+requestId,"receipt:"+hash,receiptScope,now,expires));
++    await db.batch(ops);
++    return {token};
++  }
++  const device=await db.prepare("SELECT participant,email,state,label,requested FROM host_trip_devices WHERE token_hash=? AND trip_code=? AND expires>?")
++    .bind(tokenHash,code,now).first();
++  if(input.action==="guestStatus" && device?.state!=="approved"){
++    const receipt=await db.prepare("SELECT requested FROM host_trip_devices WHERE token_hash=? AND trip_code=? AND state='receipt' AND expires>?")
++      .bind("receipt:"+tokenHash,receiptScope,now).first();
++    const pending=receipt || (device?.state==="pending" ? device : null);
++    if(pending)return {state:"pending",label:"Requested device",requested:pending.requested};
++  }
++  if(!device)deny();
++  if(device.state!=="approved")deny();
+   const doc=await db.prepare("SELECT family_id,id,revision,body,trip_code FROM host_organizer_docs WHERE trip_code=?").bind(code).first();
+   if(!doc)deny();
+   const trip=JSON.parse(doc.body);
+-  if(requesting){
+-    const email=typeof input.email==="string"?input.email.trim().toLowerCase():"";
+-    const person=email && assigned(trip,email);
+-    if(!person || !validId(person.id))deny();
+-    const label=typeof input.deviceLabel==="string"?input.deviceLabel.trim().slice(0,60):"";
+-    if(!label)reject(400,"Enter a name for this device.");
+-    const token=randomBytes(32).toString("hex"), now=Date.now();
+-    const results=await db.batch([
+-      db.prepare("DELETE FROM host_trip_devices WHERE expires<=?").bind(now),
+-      db.prepare("INSERT INTO host_trip_devices(id,token_hash,trip_code,participant,email,label,state,requested,expires) SELECT ?,?,?,?,?,?,'pending',?,? FROM host_organizer_docs WHERE trip_code=? AND revision=? AND (SELECT count(*) FROM host_trip_devices WHERE trip_code=? AND participant=? AND state='pending')<8").bind(randomUUID(),digest(token),code,person.id,email,label,now,now+pendingLifetime,code,doc.revision,code,person.id),
+-    ]);
+-    if(!results[1].meta.changes)reject(409,"Ask the organizer to review outstanding requests, then try again.");
+-    return {token};
+-  }
+-  const device=await db.prepare("SELECT participant,email,state,label,requested FROM host_trip_devices WHERE token_hash=? AND trip_code=? AND expires>?").bind(tokenHash,code,Date.now()).first();
+-  if(!device)reject(403,"This device no longer has access. Request access again.");
+   const person=assigned(trip,device.email);
+   if(!person || person.id!==device.participant)deny();
+-  if(input.action==="guestStatus")return {state:device.state,label:device.label,requested:device.requested};
+-  if(device.state!=="approved")deny();
++  if(input.action==="guestStatus")return {state:"approved",label:device.label,requested:device.requested};
+   const author="bp:"+digest(JSON.stringify([code,person.id,device.email]));
+   if(input.action==="guestTrip") return visible(doc,trip,person,author);
+   if(input.action!=="guestExpense"||trip.status!=="open") reject(403,"This trip is closed for entries.");
+diff --git a/public/_headers b/public/_headers
+new file mode 100644
+--- /dev/null
++++ b/public/_headers
+@@ -0,0 +1,14 @@
++/workspace
++  Content-Security-Policy: frame-ancestors 'self' https://chatgpt.com
++  Referrer-Policy: no-referrer
++  X-Content-Type-Options: nosniff
++  Permissions-Policy: camera=(), microphone=(), geolocation=()
++
++/workspace/*
++  Content-Security-Policy: frame-ancestors 'self' https://chatgpt.com
++  Referrer-Policy: no-referrer
++  X-Content-Type-Options: nosniff
++  Permissions-Policy: camera=(), microphone=(), geolocation=()
++
++/_next/static/*
++  Cache-Control: public, max-age=31536000, immutable
+diff --git a/studio/src/AccessCover.css b/studio/src/AccessCover.css
+--- a/studio/src/AccessCover.css
++++ b/studio/src/AccessCover.css
+@@ -60,3 +60,19 @@
+ }
+ .access-cover .cover-groups{display:inline-flex;align-self:flex-start;align-items:center;min-height:42px;margin-top:18px;padding:6px 13px;color:white;border:1px solid #ffffff66;border-radius:9px;background:#141f474f;text-decoration:none;font-weight:550}
+ .cover-groups:focus-visible{outline:2px solid white;outline-offset:3px}
++
++.workspace-choice {display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:22px;}
++.workspace-choice h1 {margin:0;}
++.workspace-choice > .textlink {align-self:flex-start;}
++.workspace-options {display:grid;gap:12px;}
++.workspace-option {display:grid;grid-template-columns:38px minmax(0,1fr) 18px;align-items:center;gap:12px;
++  padding:16px 14px;border:1px solid var(--line);border-radius:14px;background:var(--white);
++  color:var(--ink);text-decoration:none;transition:border-color .16s ease,background-color .16s ease;}
++.workspace-option:hover,.workspace-option:focus-visible {border-color:var(--violet);background:var(--softviolet);}
++.workspace-option:focus-visible {outline:2px solid var(--violet);outline-offset:3px;}
++.workspace-option strong,.workspace-option small {display:block;}
++.workspace-option strong {font-size:1rem;}
++.workspace-option small {margin-top:4px;font-size:.87rem;line-height:1.5;color:var(--soft);}
++.option-mark {width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:var(--muted-surface);color:var(--ink);}
++.local-option .option-mark {background:var(--softviolet);color:var(--violet);}
++.browser-household-name {padding:0;}
+diff --git a/studio/src/Account.jsx b/studio/src/Account.jsx
+--- a/studio/src/Account.jsx
++++ b/studio/src/Account.jsx
+@@ -215,6 +215,7 @@
+               ? "Create or join your family after signing up."
+               : "Sign in to your family workspace."}
+         </p>
++        {!recovery && <a className="btn" href="?workspace=device">Use this browser</a>}
+         {!recovery && <a className="btn" href="?workspace=cloud&area=guest">Group guest sign-in</a>}
+         <p className="fieldnote">
+           Supabase project · {new URL(projectUrl).host}
+diff --git a/studio/src/AccountRemoval.jsx b/studio/src/AccountRemoval.jsx
+--- a/studio/src/AccountRemoval.jsx
++++ b/studio/src/AccountRemoval.jsx
+@@ -1,6 +1,6 @@
+ import React,{useState} from 'react';
+ 
+-export default function AccountRemoval({member,me,members,busy,hostedFamily,onSave,onCancel}){
++export default function AccountRemoval({member,me,members,busy,hostedFamily,browserOnly=false,onSave,onCancel}){
+   const self=!member, head=self&&me?.role==='master';
+   const available=head?members.filter(p=>p.id!==me.id && p.user_id && p.enabled!==false):[];
+   const closeFamily=!!head&&available.length===0;
+@@ -14,11 +14,11 @@
+     try{setError('');await onSave(successor||null,closeFamily);}catch(e){setError(e.message);}
+   }
+   return <form className="formcontent removal-form" onSubmit={submit}><fieldset disabled={busy}>
+-    <p>{closeFamily?'You are the last active account. Continuing permanently deletes your sign-in, this family’s budgets, expenses, groups and remaining profiles.':
++    <p>{browserOnly?'Remove '+member.name+' from the active profiles on this browser? Their recorded amounts stay in the ledger.':closeFamily?'You are the last active account. Continuing permanently deletes your sign-in, this family’s budgets, expenses, groups and remaining profiles.':
+       pending?'Remove '+member.name+' and cancel any pending family invitation.':
+       self?'Permanently delete your Budget-Panda sign-in and end your access to this family.':
+       'Permanently delete the Budget-Panda account for '+member.name+' and end their access to this family.'}</p>
+-    {!closeFamily&&me&&<p>Shared financial history stays in the family. The removed profile is hidden and its linked group sign-ins are revoked.</p>}
++    {!browserOnly&&!closeFamily&&me&&<p>Shared financial history stays in the family. The removed profile is hidden and its linked group sign-ins are revoked.</p>}
+     {available.length>0&&<label>New family head<select required value={successor} onChange={e=>setSuccessor(e.target.value)}><option value="">Choose a member</option>{available.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
+     <label>Type <strong>{phrase}</strong> to confirm<input autoComplete="off" spellCheck={false} required value={confirmation} onChange={e=>setConfirmation(e.target.value)}/></label>
+     {error&&<p role="alert" className="feedback bad">{error}</p>}
+diff --git a/studio/src/BrowserWorkspace.jsx b/studio/src/BrowserWorkspace.jsx
+new file mode 100644
+--- /dev/null
++++ b/studio/src/BrowserWorkspace.jsx
+@@ -0,0 +1,68 @@
++import React, {useEffect, useState} from "react";
++import {openBrowserLedger} from "./browser-ledger.js";
++import {rememberWorkspace} from "./workspace-choice.js";
++import {Workspace} from "./Workspace";
++import AccessCover from "./AccessCover";
++
++export default function BrowserWorkspace() {
++  const [device, setDevice] = useState(null), [failure, setFailure] = useState(""), [retry, setRetry] = useState(0);
++  useEffect(() => {
++    let active = true, current;
++    setFailure("");
++    openBrowserLedger().then(ledger => {
++      if (!active) {ledger.close(); return;}
++      current = ledger;
++      rememberWorkspace("device");
++      setDevice(ledger);
++    }, error => { if (active) setFailure(error.message || "Could not open browser storage."); });
++    return () => { active = false; current?.close(); };
++  }, [retry]);
++  if (device) return <Workspace key={device.id} device={device} DeviceSettings={BrowserSettings}/>;
++  if (!failure) return <main className="workspace-loading" role="status">Opening your browser budget…</main>;
++  return <main className="access-page"><div className="access-card"><AccessCover/><section className="access-fields">
++    <h1>Browser storage unavailable</h1><p role="alert">{failure}</p>
++    <button className="btn purple wide" onClick={() => setRetry(n=>n+1)}>Retry browser storage</button>
++    <a className="btn wide" href="?workspace=online">Open online workspace</a>
++  </section></div></main>;
++}
++
++function BrowserSettings({family, save, refresh, notice, onReports}) {
++  const [name, setName] = useState(family.name), [original, setOriginal] = useState(family.name);
++  const [confirm, setConfirm] = useState(false), [phrase, setPhrase] = useState("");
++  const [error,setError] = useState(""), [busy,setBusy] = useState(false);
++  useEffect(() => {setName(family.name);setOriginal(family.name);}, [family.name]);
++  async function submit(e) {
++    e.preventDefault();
++    setBusy(true);setError("");
++    try {
++      await save({action:"renameHousehold",name,previous:original});refresh();notice("Household name saved");
++    } catch(e) {setError(e.message);} finally {setBusy(false);}
++  }
++  async function clear() {
++    if (phrase !== "CLEAR" || busy) return;
++    setError("");setBusy(true);
++    try {
++      await save({action:"clearHousehold"});rememberWorkspace("choose");location.replace(location.pathname+"?workspace=choose");
++    } catch(e) {setError(e.message);setBusy(false);}
++  }
++  return <div className="settingsgrid">
++    <section className="panel info"><h2>Browser storage</h2>
++      <p>Your budget stays in this browser profile on this site. Anyone using this profile can open it. Clearing site data or ending a private browsing session can erase it.</p>
++      <form className="formcontent browser-household-name" onSubmit={submit}>
++        <label>Household name<input required maxLength={80} value={name} onChange={e=>setName(e.target.value)}/></label>
++        <button className="btn" disabled={busy || !name.trim() || name.trim() === family.name}>Save household name</button>
++      </form>
++      <button className="textlink" onClick={onReports}>Export a monthly CSV or PDF</button>
++      <h3>Clear this browser budget</h3><p>This removes the local household, its entries, schedules, bills and linked groups.</p>
++      {confirm ? <div className="formcontent"><label>Type CLEAR to confirm<input value={phrase} onChange={e=>setPhrase(e.target.value)} autoComplete="off"/></label>
++        <div className="formbuttons"><button className="btn" disabled={busy} onClick={()=>{setConfirm(false);setPhrase("");}}>Cancel</button>
++          <button className="btn removal-confirm" disabled={busy||phrase !== "CLEAR"} onClick={clear}>Erase browser budget</button></div></div> :
++        <button className="btn removal-link" onClick={()=>setConfirm(true)}>Clear browser budget</button>}
++      {error && <p role="alert" className="feedback bad">{error}</p>}
++    </section>
++    <section className="panel info"><h2>Use a synced workspace</h2>
++      <p>Sign in online to share a household across devices. Your browser budget stays here. You choose which entries to transfer using CSV.</p>
++      <a className="btn" href="?workspace=online">Open online workspace</a>
++    </section>
++  </div>;
++}
+diff --git a/studio/src/FamilyLogin.jsx b/studio/src/FamilyLogin.jsx
+--- a/studio/src/FamilyLogin.jsx
++++ b/studio/src/FamilyLogin.jsx
+@@ -271,6 +271,7 @@
+               </div>
+             </>
+           )}
++          {!rotate && <a className="btn wide" href="?workspace=device">Use this browser</a>}
+           {!rotate && <a className="btn wide" href="?area=guest">Group guest sign-in</a>}
+           {!rotate && (
+             <a className="textlink configlink" href="?workspace=cloud">
+diff --git a/studio/src/Tools.jsx b/studio/src/Tools.jsx
+--- a/studio/src/Tools.jsx
++++ b/studio/src/Tools.jsx
+@@ -399,6 +399,7 @@
+   save,
+   cancel,
+   live,
++  browserOnly = false,
+   privateFamily = false,
+   intent,
+ }) {
+@@ -498,6 +499,8 @@
+                   : "Use 12 to 128 characters. Share it privately. The member has 30 minutes to sign in once and choose a new password."}
+           </p>
+         </>
++      ) : browserOnly ? (
++        <p className="fieldnote">Use this profile to assign income, budgets and expenses in this browser.</p>
+       ) : (
+         <>
+           <label>
+@@ -738,6 +741,7 @@
+   rows,
+   master,
+   live,
++  browserOnly = false,
+   privateFamily = false,
+   edit,
+   remove,
+@@ -770,11 +774,11 @@
+                   "badge " + (m.role === "master" ? "plan" : "expense")
+                 }
+               >
+-                {m.role === "master" ? "Family master" : "Member"}
++                {m.role === "master" ? (browserOnly ? "Budget owner" : "Family master") : "Member"}
+               </span>
+             </div>
+             <h2>{m.name}</h2>
+-            {!privateFamily && <p>{m.email || "No email added"}</p>}
++            {!privateFamily && !browserOnly && <p>{m.email || "No email added"}</p>}
+             <small className="muted">
+               {privateFamily
+                 ? "Signs in with this name"
+@@ -803,7 +807,7 @@
+                 >
+                   <Pencil size={14} /> Edit profile
+                 </button>
+-                {live && m.role !== "master" && <button className="textlink removal-link" onClick={()=>remove(m)} aria-label={"Remove "+m.name+" from the family"}><Trash2 size={14}/> Remove member</button>}
++                {(live || browserOnly) && m.role !== "master" && <button className="textlink removal-link" onClick={()=>remove(m)} aria-label={"Remove "+m.name+" from the family"}><Trash2 size={14}/> Remove member</button>}
+                 {privateFamily && m.role !== "master" && (
+                   <button
+                     className="textlink"
+diff --git a/studio/src/TripGuest.jsx b/studio/src/TripGuest.jsx
+--- a/studio/src/TripGuest.jsx
++++ b/studio/src/TripGuest.jsx
+@@ -85,7 +85,7 @@
+     poll();
+     return ()=>{current=false;clearTimeout(timer);};
+   },[device,hasTrip]);
+-  const back=site?location.pathname:location.pathname+'?workspace=cloud';
++  const back=site?'?workspace=online':'?workspace=cloud';
+   async function run(fn){
+     if(busyRef.current)return;
+     busyRef.current=true;setBusy(true);setErr('');setMessage('');
+@@ -160,7 +160,7 @@
+   return <TripFrame guest controls={(!site&&identity)||device||trip?<button className="btn" disabled={busy} onClick={leave}>{site&&!trip?'Cancel request':'Sign out'}</button>:<a className="btn" href={back}>Family sign-in</a>}>
+     {!trip?<section className="panel trip-panel travel-welcome"><h2>Group guest sign-in</h2>
+       {accountEmail&&<p className="trip-current-account">Signed in as <strong>{accountEmail}</strong></p>}
+-      {site&&device?<div role="status"><h3>Waiting for the organizer</h3>{waiting&&<p><strong>{waiting.label}</strong> · {new Date(waiting.requested).toLocaleString()}</p>}<p>Keep this tab open. It will open your trip as soon as the organizer approves your request. Requests expire after 15 minutes.</p></div>:site||client?<form onSubmit={submit}>
++      {site&&device?<div role="status"><h3>Waiting for the organizer</h3>{waiting&&<p><strong>{waiting.label}</strong> · {new Date(waiting.requested).toLocaleString()}</p>}<p>If your details match an assignment, your organizer can approve this browser. Keep this tab open to enter the trip after approval. Requests expire after 15 minutes.</p></div>:site||client?<form onSubmit={submit}>
+         <p>{site?'Enter your Group ID and assigned email to request access for this browser.':identity?'Enter the Group ID your organizer shared.':'Enter the Group ID and the email your organizer assigned to you.'}</p>
+         <label>Group ID<input required maxLength={48} autoCapitalize="characters" spellCheck={false} autoComplete="off" placeholder="BP-XXXX-XXXX-XXXX" value={code} onChange={e=>setCode(e.target.value)}/></label>
+         {!identity&&<><label>Guest email<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>{site&&<label>Device name<input required maxLength={60} placeholder="e.g. My Android phone" value={deviceLabel} onChange={e=>setDeviceLabel(e.target.value)}/></label>}</>}
+diff --git a/studio/src/Trips.jsx b/studio/src/Trips.jsx
+--- a/studio/src/Trips.jsx
++++ b/studio/src/Trips.jsx
+@@ -85,7 +85,7 @@
+   setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
+ 
+-export default function Trips({accountId,docs,save,members,notice,project,pinned,cloud,local=false,example}) {
++export default function Trips({accountId,docs,save,members,notice,project,pinned,cloud,local=false,allowDeviceImport=false,example}) {
+   const trips=docs.filter(d=>d.body.kind==="trip");
+   const [selected,setSelected]=useState(null),[editor,setEditor]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[link,setLink]=useState("");
+   const lock=useRef(false);
+@@ -109,7 +109,7 @@
+   async function toggle(){try{await persist({...trip,status:open?"closed":"open"},doc,open?"Group closed":"Group reopened")}catch(e){setError(e.message)}}
+   function share(){try{setLink(guestLink(location.href,project,pinned,cloud,trip.trip_code))}catch(e){setError(e.message)}}
+   return <div className="trip-work">
+-    {!trip ? <><GroupDirectory docs={trips} create={()=>show("create")} example={example?async()=>{try{setSelected(await example());setError("")}catch(e){setError(e.message)}}:null} select={id=>{setSelected(id);setLink("");setError("")}}/>{!local&&<div className="trip-actions"><button className="btn" onClick={()=>show("import")}>Import from this browser</button></div>}</>:
++    {!trip ? <><GroupDirectory docs={trips} create={()=>show("create")} example={example?async()=>{try{setSelected(await example());setError("")}catch(e){setError(e.message)}}:null} select={id=>{setSelected(id);setLink("");setError("")}}/>{(!local || allowDeviceImport)&&<div className="trip-actions"><button className="btn" onClick={()=>show("import")}>Import from this browser</button></div>}</>:
+     <><div className="trip-actions"><button className="btn" onClick={()=>{setSelected(null);setLink("");setError("")}}>All groups</button><button className="btn" disabled={busy} onClick={toggle}>{open?"Close group":"Reopen group"}</button></div>
+     <section className="panel trip-panel"><header><div><MapPin/><h2>{trip.name}</h2></div>{open&&<button className="btn" onClick={()=>show("trip")}>Edit group</button>}</header>
+     <p>{groupType(trip)} · {dateText(trip.start_date)}{trip.end_date&&" – "+dateText(trip.end_date)} · {trip.participants.length} participants · {open?"Open":"Closed"}</p>
+diff --git a/studio/src/Workspace.jsx b/studio/src/Workspace.jsx
+--- a/studio/src/Workspace.jsx
++++ b/studio/src/Workspace.jsx
+@@ -36,6 +36,7 @@
+   initialMonth,
+   monthLabel,
+   hosted,
++  readConfig,
+   readFamily,
+   readRows,
+   readSeries,
+@@ -164,7 +165,7 @@
+   );
+ }
+ export function Workspace({
+-  familyAccount, familyLogout,
++  familyAccount, familyLogout, device, DeviceSettings,
+   config,
+   pinned,
+   client,
+@@ -173,9 +174,10 @@
+   endRecovery,
+   callbackMessage,
+ }) {
+-  const monthKey = "hearth.month." + (familyAccount?.id || session?.user.id || "setup");
++  const monthKey = "hearth.month." + (device?.id || familyAccount?.id || session?.user.id || "setup");
+   const [month, selectMonth] = useState(() => {
+-    const saved = sessionStorage.getItem(monthKey);
++    let saved;
++    try { saved = sessionStorage.getItem(monthKey); } catch {}
+     if (/^\d{4}-(0[1-9]|1[0-2])$/.test(saved || "")) return saved;
+     return familyAccount?.family_id === "11111111-1111-4111-8111-111111111111" ? "2026-11" : initialMonth;
+   }),
+@@ -190,9 +192,11 @@
+     [failure, setFailure] = useState(""),
+     [tick, setTick] = useState(0),
+     [working, setWorking] = useState(false);
+-  const setMonth = next => { setBudgetWatchFor(null); selectMonth(next); sessionStorage.setItem(monthKey,next); };
++  const setMonth = next => { setBudgetWatchFor(null); selectMonth(next); try { sessionStorage.setItem(monthKey,next); } catch {} };
+   const firstView = useRef(new URLSearchParams(location.search).get("view"));
+-  const request = input => familyRequest(input, familyAccount.id);
++  const ledgerService = device || familyAccount;
++  const request = device ? device.request : input => familyRequest(input, familyAccount.id);
++  useEffect(() => device?.subscribe(() => setTick(t => t+1)), [device]);
+   const pending = useRef(false),
+     refresh = () => setTick((t) => t + 1),
+     live = !!familyAccount || !!client,
+@@ -207,9 +211,9 @@
+         return;
+       }
+       let d;
+-      if (familyAccount) {
++      if (ledgerService) {
+         d = await request(month);
+-        if (d.me.id !== familyAccount.id || d.family.id !== familyAccount.family_id) {
++        if (familyAccount && (d.me.id !== familyAccount.id || d.family.id !== familyAccount.family_id)) {
+           window.dispatchEvent(new Event("hearth-family-expired"));
+           return;
+         }
+@@ -231,15 +235,16 @@
+         };
+       } else return;
+       d.loadedMonth = month;
+-      d.docs = [];
+       {
+         try {
+-          const readDocs = d.me.role === "master" ? listDocs : listMyOrganizerDocs;
+-          d.docs = await readDocs({client,request,familyId:d.family.id});
++          if (!device) {
++            const readDocs = d.me.role === "master" ? listDocs : listMyOrganizerDocs;
++            d.docs = await readDocs({client,request,familyId:d.family.id});
++          }
+           const derived=await organizerRows(d.docs,month,d.family.id,stableId);
+           const linked=new Set(derived.map(r=>r.id));
+           d.rows=[...d.rows.filter(r=>!linked.has(r.id)),...derived];
+-        } catch (e) { d.organizerError = e.message; }
++        } catch (e) { d.docs = []; d.organizerError = e.message; }
+       }
+       d.rows.sort(
+         (a, b) =>
+@@ -263,7 +268,7 @@
+     return () => {
+       active = false;
+     };
+-  }, [client, session?.user?.id, session === undefined, familyAccount?.id, month, tick]);
++  }, [device, client, session?.user?.id, session === undefined, familyAccount?.id, month, tick]);
+   useEffect(() => {
+     if (!toast) return;
+     const t = setTimeout(() => setToast(""), 4200);
+@@ -319,6 +324,12 @@
+   async function removeAccount(successor,closeFamily) {
+     await guard(async()=>{
+       const member=modal.member;
++      if (device) {
++        if (!member) throw Error("Open Settings to clear this browser budget.");
++        await request({action:"removeProfile",id:member.id,previous:member.name});
++        setModal(null);refresh();notice("Profile removed");
++        return;
++      }
+       const target=member?.id??null;
+       const expectedUser=member ? (member.user_id??null) : (familyAccount?.id||session.user.id);
+       if(familyAccount) {
+@@ -367,7 +378,7 @@
+           old,
+           endMonth,
+         );
+-        if (familyAccount) {
++        if (ledgerService) {
+           await request({action:"saveSeries",change:{id, revision, owner:row.member_id, kind:row.kind, source:source ? slim(source) : null, events}});
+         } else {
+           if (row.is_shared || old?.is_shared) unwrap(await client.from("records").select("is_shared").limit(0));
+@@ -393,7 +404,7 @@
+         );
+         return;
+       }
+-      if (familyAccount) {
++      if (ledgerService) {
+         await request({action:del ? "deleteRecord" : "saveRecord", row:slim(row), old:old ? slim(old) : null});
+       } else {
+         if (old) {
+@@ -423,8 +434,8 @@
+   }
+   async function addMember(v, old, intent, password) {
+     await guard(async () => {
+-      if (familyAccount)
+-        await request({action:"saveMember", name:v.name, email:v.email || null, id:old?.id, password:password || undefined});
++      if (ledgerService)
++        await request({action:"saveMember", ...(device ? {previous:old?.name} : {}), name:v.name, email:v.email || null, id:old?.id, password:password || undefined});
+       else
+         unwrap(
+           await client.rpc(old ? "hearth_edit_member" : "hearth_add_member", {
+@@ -463,7 +474,7 @@
+       const skipped = count - records.length;
+       if (!records.length) return { inserted: 0, skipped };
+       let result;
+-      if (familyAccount)
++      if (ledgerService)
+         result = await request({action:"import",records:records.map(slim)});
+       else {
+         if(records.some(r=>r.is_shared)) unwrap(await client.from("records").select("is_shared").limit(0));
+@@ -482,7 +493,7 @@
+           "Choose a month without budget or income entries to copy a plan.",
+         );
+       const prev = previousMonth(month);
+-      const source = familyAccount ? (await request(prev)).records : await readRows(client, data.family.id, prev);
++      const source = ledgerService ? (await request(prev)).records : await readRows(client, data.family.id, prev);
+       const rows = await Promise.all(
+         source
+           .filter((r) => r.kind !== "expense")
+@@ -508,7 +519,7 @@
+     if (tab !== "Month-end review" || !data) return;
+     const prev=previousMonth(month);
+     async function fetchPrevious() {
+-      const records=familyAccount ? (await request(prev)).records : await readRows(client,data.family.id,prev);
++      const records=ledgerService ? (await request(prev)).records : await readRows(client,data.family.id,prev);
+       const result=await monthLedger(records,data.series || [],prev,stableId);
+       result.push(...await organizerRows(data.docs,prev,data.family.id,stableId));
+       if(active) setPrevious(result);
+@@ -523,7 +534,7 @@
+       return result;
+     });
+   }
+-  const ready = state === "ready" && data,
++  const ready = state === "ready" && data?.loadedMonth === month,
+     edit = (r) => r._organizer && master ? go(r._organizer) : setModal({ kind: "entry", entry: r, initialKind: r.kind }),
+     add = () =>
+       setModal({
+@@ -535,9 +546,9 @@
+       ? data.rows
+       : data.rows.filter((r) => r.member_id === data.me.id)
+     : [];
+-  if (ready && master && tab==="Groups") return <React.Suspense fallback={<main className="panel">Opening groups…</main>}><TripFrame controls={<button className="btn" onClick={()=>go("Overview")}>Family dashboard</button>}>
++  if (ready && master && tab==="Groups") return <React.Suspense fallback={<main className="panel">Opening groups…</main>}><TripFrame local={!!device} controls={<button className="btn" onClick={()=>go("Overview")}>Family dashboard</button>}>
+     {data.organizerError ? <section className="panel"><p role="alert">{data.organizerError}</p><button className="btn" onClick={refresh}>Retry</button></section> :
+-     <Trips accountId={familyAccount?.id} docs={data.docs} save={saveOrganizer} members={data.members} notice={notice} project={config} pinned={pinned} cloud={!!client}/>}
++     <Trips local={!!device} allowDeviceImport accountId={familyAccount?.id} docs={data.docs} save={saveOrganizer} members={data.members} notice={notice} project={config} pinned={pinned} cloud={!!client}/>}
+     {toast&&<div className="toast" role="status">{toast}</div>}
+   </TripFrame></React.Suspense>;
+   return (
+@@ -587,7 +598,7 @@
+             <div className="row">
+               <span className={"statusdot " + (live ? "online" : "")} />
+               <b>
+-                {familyAccount ? "Private family workspace" : "Supabase workspace"}
++                {device ? "Browser workspace" : familyAccount ? "Private family workspace" : "Supabase workspace"}
+               </b>
+             </div>
+             <p>
+@@ -611,7 +622,7 @@
+               <b>{data?.me.name || "Budget-Panda workspace"}</b>
+               <small>
+                 {ready
+-                  ? master
++                  ? device ? "Local budget owner" : master
+                     ? "Family master"
+                     : "Family member"
+                   : live
+@@ -689,7 +700,7 @@
+                           ? "Spending tracker"
+                           : tab}
+                   </h1>
+-                  {tab!=="Overview" && <p>{subtitles[tab]}</p>}
++                  {tab!=="Overview" && <p>{device && tab === "Family" ? "Manage the profiles used in your browser budget." : device && tab === "Settings" ? "Manage storage on this device." : subtitles[tab]}</p>}
+                 </div>
+                 <div className="headingactions">
+                   {tab !== "Settings" && (
+@@ -714,7 +725,9 @@
+                   )}
+                 </div>
+               </div>
+-              {tab === "Settings" ? (
++              {tab === "Settings" && device && ready ? (
++                <DeviceSettings family={data.family} save={request} refresh={refresh} notice={notice} onReports={()=>go("Reports & data")}/>
++              ) : tab === "Settings" && !device ? (
+                 <div className="settingsgrid">
+                   <section className="panel">
+                     <Setup
+@@ -734,9 +747,10 @@
+                       plans and household expenses, and manage the expenses they paid.
+                     </p>
+                     {(ready || state==="onboard" && session?.user) && <div className="account-removal"><h3>Account deletion</h3><button className="btn removal-link" onClick={()=>setModal({kind:"removeAccount"})}>Delete my account</button></div>}
++                    <a className="btn" href="?workspace=device">Open browser workspace</a>
+                     {familyAccount && <PasswordSettings account={familyAccount}/>}
+                     {familyAccount && master && data.family.id === "11111111-1111-4111-8111-111111111111" && <DeviceBackup/>}
+-                    {hosted && !familyAccount && <a className="btn" href={location.pathname}>Family sign-in</a>}
++                    {hosted && !familyAccount && <a className="btn" href="?workspace=online">Family sign-in</a>}
+                     {client && !pinned && (
+                       <button
+                         className="btn"
+@@ -760,9 +774,8 @@
+                     <RefreshCw size={15} />
+                     Retry
+                   </button>
+-                  <button className="btn" onClick={() => go("Settings")}>
+-                    Connection settings
+-                  </button>
++                  {device ? <a className="btn" href="?workspace=choose">Choose workspace</a> :
++                    <button className="btn" onClick={() => go("Settings")}>Connection settings</button>}
+                 </div>
+               ) : (
+                 ready && (
+@@ -807,6 +820,7 @@
+                         {...data}
+                         live={live}
+                         master={master}
++                        browserOnly={!!device}
+                         privateFamily={!!familyAccount}
+                         remove={member=>setModal({kind:"removeAccount",member})}
+                         edit={(m,intent) => setModal({ kind: "person", member: m, intent })}
+@@ -843,7 +857,7 @@
+           }
+           onClose={close}
+         >
+-          {modal.kind==="removeAccount"?<AccountRemoval member={modal.member} me={data?.me} members={data?.members||[]} hostedFamily={!!familyAccount} busy={working} onSave={removeAccount} onCancel={close}/>:modal.kind === "setup" ? (
++          {modal.kind==="removeAccount"?<AccountRemoval browserOnly={!!device} member={modal.member} me={data?.me} members={data?.members||[]} hostedFamily={!!familyAccount} busy={working} onSave={removeAccount} onCancel={close}/>:modal.kind === "setup" ? (
+             <Setup
+               pinned={pinned}
+               config={config}
+@@ -864,6 +878,7 @@
+             />
+           ) : modal.kind === "person" ? (
+             <PersonForm
++              browserOnly={!!device}
+               privateFamily={!!familyAccount}
+               intent={modal.intent}
+               member={modal.member}
+diff --git a/studio/src/browser-ledger.js b/studio/src/browser-ledger.js
+new file mode 100644
+--- /dev/null
++++ b/studio/src/browser-ledger.js
+@@ -0,0 +1,231 @@
++// One household per browser profile and site origin. Transactions commit the
++// current value and the change together, so competing tabs cannot lose edits.
++import { monthEnd, sameRecord, slim, uid } from "./data.js";
++
++const dbName = "budget-panda.household";
++const settingsKey = "household";
++const allStores = ["settings", "records", "series", "documents"];
++const changedKey = "budget-panda.household.changed";
++const idPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
++const monthPattern = /^(?:19\d{2}|[2-9]\d{3})-(?:0[1-9]|1[0-2])$/;
++const conflict = () => Error("This entry changed in another tab. Close the editor, refresh and try again.");
++const storageError = () => Error("Browser storage is unavailable or full. Allow site storage or free some space, then retry.");
++
++function result(request) {
++  return new Promise((resolve, reject) => {
++    request.onsuccess = () => resolve(request.result);
++    request.onerror = () => reject(request.error);
++  });
++}
++function openDatabase() {
++  return new Promise((resolve, reject) => {
++    let request;
++    try { request = indexedDB.open(dbName, 1); } catch { reject(storageError()); return; }
++    request.onupgradeneeded = () => {
++      const db = request.result;
++      db.createObjectStore("settings");
++      db.createObjectStore("records", {keyPath:"id"}).createIndex("date", "date");
++      db.createObjectStore("series", {keyPath:"id"});
++      db.createObjectStore("documents", {keyPath:"id"});
++    };
++    let blocked = false;
++    request.onblocked = () => { blocked = true; reject(Error("Close other Budget-Panda tabs, then retry opening browser storage.")); };
++    request.onerror = () => reject(storageError());
++    request.onsuccess = () => {
++      if (blocked) { request.result.close(); return; }
++      resolve(request.result);
++    };
++  });
++}
++async function transact(db, names, mode, task) {
++  let tx;
++  try { tx = db.transaction(names, mode); } catch { throw storageError(); }
++  const completed = new Promise(resolve => {
++    tx.oncomplete = () => resolve(true);
++    tx.onabort = () => resolve(false);
++  });
++  try {
++    const value = await task(tx);
++    if (!await completed) throw storageError();
++    return value;
++  } catch (error) {
++    try { tx.abort(); } catch { /* Already finished. */ }
++    await completed;
++    if (error instanceof DOMException) throw storageError();
++    throw error;
++  }
++}
++function textValue(value, max) {
++  return typeof value === "string" && !value.includes("\0") && [...value].length <= max;
++}
++function validName(value) {
++  if (!textValue(value, 80) || !value.trim()) throw Error("Enter a name of 1 to 80 characters.");
++  return value.trim();
++}
++function validateRow(row, members, previousOwner) {
++  const date = new Date(row.date + "T12:00:00Z");
++  if (!idPattern.test(row.id) || !/^\d{4}-\d{2}-\d{2}$/.test(row.date) || row.date < "1900-01-01" ||
++      !Number.isFinite(date.valueOf()) || date.toISOString().slice(0,10) !== row.date) throw Error("Choose a valid entry date.");
++  if (!["income","plan","expense"].includes(row.kind) || !textValue(row.category,100) || !row.category.trim() ||
++      !textValue(row.type,100) || !row.type.trim() || !textValue(row.notes,2000)) throw Error("Check the entry category, type and notes.");
++  const scaled = row.amount * 100;
++  if (!Number.isFinite(row.amount) || row.amount < 0 || row.amount > 999999999.99 ||
++      Math.abs(scaled - Math.round(scaled)) > 0.00002) throw Error("Enter an amount with up to two decimal places.");
++  if (row.member_id ? !members.some(m => m.id === row.member_id && (!m.removed || m.id === previousOwner)) : row.kind !== "plan")
++    throw Error("Choose a household member for this entry.");
++  if (row.is_shared && row.kind !== "expense") throw Error("Only expense entries can use shared spending.");
++}
++function subscribe(refresh) {
++  const storage = event => { if (event.key === changedKey || event.key === null) refresh(); };
++  const visible = () => { if (document.visibilityState === "visible") refresh(); };
++  window.addEventListener("storage", storage);
++  window.addEventListener("focus", refresh);
++  document.addEventListener("visibilitychange", visible);
++  return () => {
++    window.removeEventListener("storage", storage);
++    window.removeEventListener("focus", refresh);
++    document.removeEventListener("visibilitychange", visible);
++  };
++}
++
++export async function openBrowserLedger() {
++  const db = await openDatabase();
++  db.onversionchange = () => db.close();
++  let workspace;
++  try {
++    workspace = await transact(db, ["settings"], "readwrite", async tx => {
++      const settings = tx.objectStore("settings");
++      const saved = await result(settings.get(settingsKey));
++      if (saved) return saved;
++      const family = {id:uid(), name:"My household"};
++      const owner = {id:uid(), family_id:family.id, name:"Me", role:"master"};
++      const initial = {family, ownerId:owner.id, members:[owner]};
++      await result(settings.add(initial, settingsKey));
++      return initial;
++    });
++  } catch (error) { db.close(); throw error; }
++
++  const familyId = workspace.family.id;
++  async function run(names, mode, task) {
++    const value = await transact(db, ["settings", ...names], mode, async tx => {
++      const current = await result(tx.objectStore("settings").get(settingsKey));
++      if (current?.family.id !== familyId) throw Error("This browser budget was cleared in another tab. Reopen the browser workspace.");
++      return task(tx, current);
++    });
++    if (mode === "readwrite") {
++      try { localStorage.setItem(changedKey, uid()); } catch { /* Focus refresh still works. */ }
++    }
++    return value;
++  }
++  async function monthData(month) {
++    if (!monthPattern.test(month)) throw Error("Choose a valid budget month.");
++    return run(["records","series","documents"], "readonly", async (tx, current) => {
++      const range = IDBKeyRange.bound(month+"-01", monthEnd(month));
++      const [records,series,docs] = await Promise.all([
++        result(tx.objectStore("records").index("date").getAll(range)),
++        result(tx.objectStore("series").getAll()), result(tx.objectStore("documents").getAll()),
++      ]);
++      const members = current.members.filter(m => !m.removed);
++      return {family:current.family, me:members.find(m => m.id === current.ownerId), members, records, series, docs};
++    });
++  }
++  async function request(input) {
++    if (typeof input === "string") return monthData(input);
++    if (input.familyId && input.familyId !== familyId) throw conflict();
++    switch (input.action) {
++      case "saveRecord":
++      case "deleteRecord":
++        return run(["records"], "readwrite", async (tx, current) => {
++          const store = tx.objectStore("records");
++          const row = slim(input.row);
++          const stored = await result(store.get(row.id));
++          if (input.old ? !stored || !sameRecord(stored, input.old) || input.old.id !== row.id : !!stored) throw conflict();
++          if (input.action === "deleteRecord") {
++            if (!input.old) throw conflict();
++            return result(store.delete(row.id));
++          }
++          validateRow(row,current.members,stored?.member_id);
++          return result(store.put({...row,family_id:familyId}));
++        });
++      case "saveSeries":
++        return run(["series","records"], "readwrite", async (tx, current) => {
++          const {id,revision,source,kind,owner,events} = input.change;
++          const store = tx.objectStore("series");
++          const prior = await result(store.get(id));
++          if ((prior?.revision || 0) !== revision) throw conflict();
++          if (!idPattern.test(id) || !Array.isArray(events) || !events.length) throw Error("Check the monthly schedule.");
++          for (const event of events) {
++            if (!monthPattern.test(event.from) || !["future","once"].includes(event.scope) ||
++                (event.until && (!monthPattern.test(event.until) || event.until < event.from))) throw Error("Check the schedule dates.");
++            if (event.row) {
++              if (event.row.kind !== kind || event.row.member_id !== owner || !Number.isInteger(event.row.day) ||
++                  event.row.day < 1 || event.row.day > 31) throw Error("Check the scheduled entry.");
++              validateRow({...event.row,id,date:event.from+"-01"},current.members,prior?.member_id);
++            }
++          }
++          if (source) {
++            const records = tx.objectStore("records");
++            const original = await result(records.get(source.id));
++            if (!original || !sameRecord(original,source)) throw conflict();
++            await result(records.delete(source.id));
++          }
++          return result(store.put({id, family_id:familyId, member_id:owner, kind, events, revision:revision+1}));
++        });
++      case "import":
++        return run(["records"], "readwrite", async (tx, current) => {
++          const store = tx.objectStore("records");
++          let inserted = 0, skipped = 0;
++          for (const inputRow of input.records) {
++            const row = slim(inputRow);
++            const previous = await result(store.get(row.id));
++            validateRow(row,current.members,previous?.member_id);
++            if (previous) {
++              if (!sameRecord(previous,row)) throw Error("An imported ID conflicts with an existing entry. No rows were imported.");
++              skipped++;
++            } else {
++              await result(store.add({...row,family_id:familyId}));
++              inserted++;
++            }
++          }
++          return {inserted,skipped};
++        });
++      case "saveMember":
++      case "removeProfile":
++      case "renameHousehold":
++        return run([], "readwrite", async (tx, current) => {
++          if (input.action === "renameHousehold") {
++            if (input.previous !== current.family.name) throw conflict();
++            current.family.name = validName(input.name);
++          } else {
++            const existing = current.members.find(m => m.id === input.id && !m.removed);
++            if (input.id && (!existing || input.previous !== existing.name)) throw conflict();
++            if (input.action === "removeProfile") {
++              if (!existing || existing.role === "master") throw Error("Choose a household member to remove.");
++              existing.removed = true;
++            } else {
++              const name = validName(input.name);
++              if (current.members.some(m => !m.removed && m !== existing && m.name.toLowerCase() === name.toLowerCase()))
++                throw Error("Choose a distinct profile name.");
++              if (existing) existing.name = name;
++              else current.members.push({id:uid(), family_id:familyId, role:"member", name});
++            }
++          }
++          return result(tx.objectStore("settings").put(current,settingsKey));
++        });
++      case "organizerSave":
++        return run(["documents"], "readwrite", async tx => {
++          const store = tx.objectStore("documents");
++          const prior = await result(store.get(input.id));
++          if ((prior?.revision || 0) !== input.revision) throw conflict();
++          const next = {id:input.id, revision:input.revision+1, body:input.body};
++          await result(store.put(next));
++          return {revision:next.revision};
++        });
++      case "clearHousehold":
++        return run(allStores.slice(1), "readwrite", tx => Promise.all(allStores.map(name => result(tx.objectStore(name).clear()))));
++      default:
++        throw Error("This action requires a synced family account.");
++    }
++  }
++  return {id:familyId, request, subscribe, close:() => db.close()};
++}
+diff --git a/studio/src/guest-link.js b/studio/src/guest-link.js
+--- a/studio/src/guest-link.js
++++ b/studio/src/guest-link.js
+@@ -38,7 +38,9 @@
+     return project.config;
+   }
+   const trusted = savedGuestProject(storage);
+-  if (trusted?.url !== invited.url && !(await approve?.(invited.url))) return null;
++  if (trusted?.url === invited.url && trusted.key === invited.key) return trusted;
++  const replacingKey = trusted?.url === invited.url;
++  if (!(await approve?.(invited.url, replacingKey))) return null;
+   storage.setItem(connectionKey, JSON.stringify(invited));
+   return invited;
+ }
+diff --git a/studio/src/main.jsx b/studio/src/main.jsx
+--- a/studio/src/main.jsx
++++ b/studio/src/main.jsx
+@@ -7,6 +7,8 @@
+ import {initializeTheme} from "./ThemePicker";
+ import "./style.css";
+ import AccessCover from "./AccessCover";
++import {HardDrive, Cloud, ChevronRight} from "lucide-react";
++import {workspaceChoice, rememberWorkspace} from "./workspace-choice.js";
+ 
+ const HostedAccess = lazy(() => import("./FamilyLogin"));
+ const Workspace = lazy(() => import("./Workspace").then(m => ({default:m.Workspace})));
+@@ -51,18 +53,45 @@
+   if(query.get("area")==="guest"){
+     const {default:GuestPortal}=await import("./TripGuest");
+     const useSite=hosted && query.get("workspace")!=="cloud";
+-    const confirmGuestProject = origin => new Promise(resolve => render(
++    const confirmGuestProject = (origin, replacingKey) => new Promise(resolve => render(
+       <main className="access-page"><div className="access-card"><AccessCover/><section className="access-fields">
+-        <h1>Connect to this group?</h1>
+-        <p>Your organizer’s invitation uses <strong>{new URL(origin).host}</strong> for guest sign-in. Check this address with your organizer before entering your email.</p>
+-        <button className="btn purple" onClick={() => resolve(true)}>Continue to group sign-in</button>
++        <h1>{replacingKey ? "Replace the saved project key?" : "Connect to this group?"}</h1>
++        <p>{replacingKey ? <>This invitation has a different public key for <strong>{new URL(origin).host}</strong>. Confirm the change with your organizer. Cancelling keeps your saved key.</> : <>Your organizer’s invitation uses <strong>{new URL(origin).host}</strong> for guest sign-in. Check this address with your organizer before entering your email.</>}</p>
++        <button className="btn purple" onClick={() => resolve(true)}>{replacingKey ? "Replace key and continue" : "Continue to group sign-in"}</button>
+         <a className="btn" href={location.pathname}>Cancel</a>
+       </section></div></main>));
+     const config=useSite?null:await guestProject(readConfig(),location.href,localStorage,clean=>history.replaceState(null,"",clean),confirmGuestProject);
+     render(<GuestPortal projectHost={config&&new URL(config.url).host} site={useSite} client={config?await makeClient(config,true):null} callback={callback}/>);
+     return;
+   }
+-  const cloud = callback || new URLSearchParams(location.search).get("workspace") === "cloud";
++  const choice = workspaceChoice(query, callback);
++  if (choice === "device") {
++    const {default:BrowserWorkspace} = await import("./BrowserWorkspace");
++    render(<BrowserWorkspace/>);
++    return;
++  }
++  if (choice === "choose") {
++    render(<main className="access-page"><div className="access-card"><AccessCover/>
++      <section className="access-fields workspace-choice">
++        <h1>Choose your workspace</h1>
++        <div className="workspace-options">
++          <a className="workspace-option local-option" href="?workspace=device">
++            <span className="option-mark"><HardDrive aria-hidden="true"/></span>
++            <span><strong>Use this browser</strong><small>Save budgets, income and expenses on this device. No account needed.</small></span>
++            <ChevronRight size={18} aria-hidden="true"/>
++          </a>
++          <a className="workspace-option" href="?workspace=online">
++            <span className="option-mark"><Cloud aria-hidden="true"/></span>
++            <span><strong>Family sign-in</strong><small>Share a household and sync records across devices.</small></span>
++            <ChevronRight size={18} aria-hidden="true"/>
++          </a>
++        </div>
++        <a className="textlink" href="?area=guest">Group guest sign-in</a>
++      </section></div></main>);
++    return;
++  }
++  if (!callback && ["online","cloud"].includes(query.get("workspace"))) rememberWorkspace("online");
++  const cloud = callback || query.has("setup") || query.get("workspace") === "cloud";
+   if (hosted && !cloud) {
+     render(<HostedAccess>{(account,logout) => <Workspace key={account.id} familyAccount={account} familyLogout={logout} session={{user:{id:account.id}}}/>}</HostedAccess>);
+     return;
+@@ -82,11 +111,12 @@
+         render(<App config={config} pinned={false} client={client} callback={callback}/>);
+       }}/> : <>
+         <h1>Family sign-in</h1>
+-        <p>Your workspace needs a connection before you can sign in. Ask the deployment owner to connect the family’s Supabase project.</p>
++        <p>Connect your family’s Supabase project to sign in and sync across devices.</p>
+         <a className="btn" href={setupLink}>Connection settings</a>
+       </>}
++      <a className="btn" href="?workspace=device">Use this browser</a>
+       <a className="btn" href="?workspace=cloud&area=guest">Group guest sign-in</a>
+-      {hosted && <a className="btn" href={location.pathname}>Family sign-in</a>}
++      {hosted && <a className="btn" href="?workspace=online">Family sign-in</a>}
+     </section></div></main>);
+   }
+ }
+@@ -99,5 +129,6 @@
+   }
+ });
+ start().catch(() => render(<main className="panel errorpage"><h1>Workspace unavailable</h1>
+-  <p>Check the workspace address and project settings, then open a fresh sign-in or invitation link.</p>
+-  <a className="btn" href={location.pathname}>Return to sign-in</a></main>));
++  <p>Check the workspace address or open a fresh sign-in or invitation link.</p>
++  <a className="btn" href="?workspace=device">Use this browser</a>
++  <a className="btn" href="?workspace=online">Return to sign-in</a></main>));
+diff --git a/studio/src/workspace-choice.js b/studio/src/workspace-choice.js
+new file mode 100644
+--- /dev/null
++++ b/studio/src/workspace-choice.js
+@@ -0,0 +1,15 @@
++const preference = "budget-panda.preferred-workspace";
++export function rememberWorkspace(choice) {
++  try { localStorage.setItem(preference, choice); } catch { /* The URL keeps the current choice. */ }
++}
++export function workspaceChoice(query, callback, readPreference = () => localStorage.getItem(preference)) {
++  if (callback || query.has("area") || query.has("setup") || query.has("code")) return "online";
++  const choice = query.get("workspace");
++  if (choice === "device" || choice === "choose") return choice;
++  if (choice || query.has("view")) return "online";
++  try {
++    const saved = readPreference();
++    if (saved === "device" || saved === "online") return saved;
++  } catch { /* Show both choices when preferences are blocked. */ }
++  return "choose";
++}
+diff --git a/studio/tests/browser-storage.mjs b/studio/tests/browser-storage.mjs
+new file mode 100644
+--- /dev/null
++++ b/studio/tests/browser-storage.mjs
+@@ -0,0 +1,285 @@
++// Optional browser regression. Build first and provide Playwright or playwright-core.
++import { createRequire } from "node:module";
++import { mkdtemp, readFile, rm } from "node:fs/promises";
++import { tmpdir } from "node:os";
++import { fileURLToPath } from "node:url";
++import path from "node:path";
++import assert from "node:assert/strict";
++
++const require = createRequire(import.meta.url);
++const { chromium } = require(process.env.BUDGET_PANDA_PLAYWRIGHT || "playwright");
++const root = fileURLToPath(new URL("../", import.meta.url));
++const origin = "https://budget.test";
++const mime = { ".html": "text/html", ".js": "application/javascript", ".css": "text/css", ".woff2": "font/woff2", ".webp": "image/webp", ".svg": "image/svg+xml" };
++const modules = new Set(["browser-ledger.js", "data.js", "project-auth.js", "service-message.js"]);
++const launch = {executablePath:process.env.BUDGET_PANDA_CHROMIUM || undefined,headless:true};
++const browser = await chromium.launch(launch);
++const requests = [], errors = [];
++
++async function profile(viewport = {width: 1320, height: 900}, storageDirectory) {
++  const ctx = storageDirectory
++    ? await chromium.launchPersistentContext(storageDirectory,{...launch,viewport})
++    : await browser.newContext({viewport});
++  await ctx.route("**/*", async route => {
++    const url = new URL(route.request().url());
++    if (url.origin !== origin || url.pathname.startsWith("/api/")) {
++      requests.push(url.pathname);
++      return route.abort();
++    }
++    if (url.pathname.startsWith("/fixtures/")) {
++      const file = url.pathname.slice("/fixtures/".length);
++      if (!modules.has(file)) return route.fulfill({status: 404, body: ""});
++      const source = await readFile(path.join(root, "src", file), "utf8");
++      return route.fulfill({contentType: mime[".js"], body: source.replace("import.meta.env.VITE_HEARTH_HOSTED", "undefined")});
++    }
++    const name = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
++    try {
++      const body = await readFile(path.join(root,"dist",name));
++      await route.fulfill({body, contentType: mime[path.extname(name)] || "application/octet-stream"});
++    } catch {
++      await route.fulfill({status:404,body:""});
++    }
++  });
++  return ctx;
++}
++async function tab(ctx) {
++  const page = await ctx.newPage();
++  page.setDefaultTimeout(6500);
++  await page.clock.setFixedTime(new Date("2026-11-12T08:00:00Z"));
++  page.on("pageerror", error => errors.push(error.message));
++  return page;
++}
++const heading = (page, name) => page.getByRole("heading", {name, exact:true}).first().waitFor();
++const button = (view, name) => view.getByRole("button", {name, exact: true});
++async function enter(page) {
++  await page.goto(origin);
++  await heading(page, "Choose your workspace");
++  await page.getByRole("link", {name:/Use this browser/}).click();
++  await heading(page, "Financial overview");
++  await button(page,"Add entry").waitFor();
++}
++async function add(page, kind, category, amount, options={}) {
++  await button(page,"Add entry").click();
++  const dialog = page.getByRole("dialog", {name:"Ledger entry"});
++  await button(dialog,kind).click();
++  if (options.allocation) {
++    const pick = dialog.getByLabel(/^Allocated budget/);
++    await pick.selectOption({index:1});
++    assert.equal(await dialog.locator("input[list]").inputValue(),category);
++  } else {
++    await dialog.locator("input[list]").fill(category);
++  }
++  await dialog.getByLabel(/Amount/).fill(String(amount));
++  if (options.until) {
++    await button(dialog,"Repeat monthly").click();
++    await dialog.getByLabel("End month (optional)").fill(options.until);
++  }
++  await button(dialog,"Save entry").click();
++  await dialog.waitFor({state:"hidden"});
++}
++async function readMonth(page,month) {
++  return page.evaluate(async m => {
++    const {openBrowserLedger} = await import("/fixtures/browser-ledger.js");
++    const ledger = await openBrowserLedger();
++    try {return await ledger.request(m);} finally {ledger.close();}
++  },month);
++}
++async function switchMonth(page,month) {
++  await page.locator(".monthbox .calendar-trigger").click();
++  await page.getByRole("region",{name:"Choose a budget month"}).getByRole("button",{name:month,exact:true}).click();
++  await button(page,"Add entry").waitFor();
++}
++async function exportFile(page,name) {
++  const waiting=page.waitForEvent("download");
++  await button(page,name).click();
++  const download=await waiting;
++  return readFile(await download.path());
++}
++
++try {
++  const ctx = await profile(), page=await tab(ctx);
++  await enter(page);
++  assert.equal((await readMonth(page,"2026-11")).records.length,0);
++  await add(page,"Income","Monthly salary",46000);
++  await add(page,"Budget","Groceries",6000);
++  await add(page,"Expense","Groceries",850,{allocation:true});
++  await add(page,"Budget","Monthly pass",350,{until:"2026-12"});
++  let data=await readMonth(page,"2026-11");
++  assert.deepEqual(data.records.map(row=>row.amount).sort((a,b)=>a-b),[850,6000,46000]);
++  assert.equal(data.series.length,1);
++  assert.equal(data.series[0].events[0].until,"2026-12");
++  console.log("Browser household created and all three entry types saved.");
++  await page.reload();
++  await heading(page,"Financial overview");
++  await button(page,"Tracker").click();
++  await heading(page,"Spending tracker");
++  const expense=page.getByRole("row").filter({hasText:"Groceries"}).filter({hasText:"Expense"}).first();
++  await expense.getByRole("button",{name:"Edit Groceries"}).click();
++  const dialog=page.getByRole("dialog",{name:"Ledger entry"});
++  await dialog.getByLabel(/Amount/).fill("905.50");
++  await dialog.getByLabel(/^Expense for/).selectOption("shared");
++  await button(dialog,"Save entry").click();
++  await dialog.waitFor({state:"hidden"});
++  data=await readMonth(page,"2026-11");
++  assert.equal(data.records.find(row=>row.kind==="expense").is_shared,true);
++  assert.equal(data.records.find(row=>row.kind==="expense").amount,905.5);
++  await switchMonth(page,"December 2026");
++  await button(page,"Edit Monthly pass").waitFor();
++  assert.equal(await button(page,"Edit Groceries").count(),0);
++  assert.equal(await button(page,"Edit Monthly salary").count(),0);
++  await button(page,"Edit Monthly pass").click();
++  await dialog.getByLabel(/Amount/).fill("375");
++  await dialog.getByLabel("Apply changes to").selectOption("once");
++  await button(dialog,"Save entry").click();
++  await dialog.waitFor({state:"hidden"});
++  await page.locator(".monthbox .calendar-trigger").click();
++  await button(page,"Next year").click();
++  await button(page,"January 2027").click();
++  await button(page,"Add entry").waitFor();
++  await button(page,"Edit Monthly pass").waitFor({state:"detached"});
++  await page.locator(".monthbox .calendar-trigger").click();
++  await button(page,"Previous year").click();
++  await button(page,"November 2026").click();
++  await button(page,"Edit Monthly pass").waitFor();
++  assert.match(await page.getByRole("row").filter({hasText:"Monthly pass"}).first().innerText(),/350/);
++  console.log("Refresh, shared expenses, month isolation, one-month overrides and the recurrence end date passed.");
++
++  await button(page,"Family").click();
++  await button(page,"Add member").click();
++  await page.getByLabel("Display name").fill("Travel companion");
++  await button(page,"Save member").click();
++  await heading(page,"Travel companion");
++  assert.equal(await page.getByRole("button",{name:/invite travel companion/i}).count(),0);
++  await button(page,"Settings").click();
++  await page.getByLabel("Household name").fill("Travel household");
++  await button(page,"Save household name").click();
++  await page.getByText("Household name saved", {exact:true}).waitFor();
++  await button(page,"Reports & data").click();
++  const csv=await exportFile(page,"Export CSV");
++  assert.match(csv.toString("utf8"),/Monthly salary/);
++  assert.equal((await exportFile(page,"Download PDF")).subarray(0,5).toString(),"%PDF-");
++  await page.locator('input[type="file"]').setInputFiles({name:"november.csv",mimeType:"text/csv",buffer:csv});
++  await button(page,"Confirm import").click();
++  await page.getByText(/0 imported · 4 already present/).waitFor();
++  const additional = Buffer.from("date,kind,category,type,member,amount,notes\n2026-11-04,expense,Stationery,Personal Expense,Me,40,Pens\n");
++  for (const message of ["1 imported · 0 already present","0 imported · 1 already present"]) {
++    await page.locator('input[type="file"]').setInputFiles({name:"additional.csv",mimeType:"text/csv",buffer:additional});
++    await button(page,"Confirm import").click();
++    await page.getByText(message,{exact:true}).waitFor();
++  }
++  assert.equal((await readMonth(page,"2026-11")).records.filter(r=>r.category==="Stationery").length,1);
++  console.log("Local profiles, household name, CSV export, new import, replay and a PDF download passed.");
++
++  await button(page,"Upcoming").click();
++  await button(page,"Add bill").click();
++  const bill=page.getByRole("form",{name:"New bill"});
++  await bill.getByLabel("Bill name").fill("Electricity");
++  await bill.getByLabel(/Amount/).fill("200");
++  await bill.getByLabel("Due date").fill("2026-11-15");
++  await button(bill,"Save bill").click();
++  await heading(page,"Electricity");
++  await button(page,"Mark paid").click();
++  await page.getByRole("button",{name:"Paid (1)",exact:true}).waitFor();
++  await button(page,"Groups").click();
++  await page.getByRole("button",{name:/create group/i}).first().click();
++  const groupDialog=page.getByRole("dialog",{name:"Create group"});
++  await groupDialog.getByLabel("Group name").fill("Weekend trip");
++  await button(groupDialog,"Create group").click();
++  await groupDialog.waitFor({state:"hidden"});
++  await button(page,"Add expense").click();
++  const split=page.getByRole("dialog",{name:"Shared expense"});
++  await split.getByLabel(/Amount/).fill("100");
++  await button(split,"Save expense").click();
++  await split.waitFor({state:"hidden"});
++  assert.equal(await button(page,"Guest sign-in link").count(),0);
++  const docs=(await readMonth(page,"2026-11")).docs;
++  const trip=docs.find(doc=>doc.body.kind==="trip").body;
++  assert.deepEqual(Object.values(trip.expenses[0].shares),[5000,5000]);
++  assert.equal(docs.find(doc=>doc.body.kind==="bill").body.paid,true);
++  await button(page,"Family dashboard").click();
++  await heading(page,"Financial overview");
++  console.log("A local bill was marked paid and a group expense split equally across two people.");
++
++  const second=await tab(ctx);
++  await second.goto(origin);
++  await heading(second,"Financial overview");
++  assert.equal((await readMonth(second,"2026-11")).family.name,"Travel household");
++  await second.goto(origin+"/?workspace=cloud");
++  await heading(second,"Family sign-in");
++  await second.goto(origin+"/?area=guest");
++  await heading(second,"Group guest sign-in");
++  await second.goto(origin+"/?workspace=device");
++  await heading(second,"Financial overview");
++  const other=await profile({width:390,height:844}), mobile=await tab(other);
++  await enter(mobile);
++  assert.equal((await readMonth(mobile,"2026-11")).records.length,0);
++  assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
++  await other.close();
++
++  const checks = await second.evaluate(async () => {
++    const {openBrowserLedger} = await import("/fixtures/browser-ledger.js");
++    const a=await openBrowserLedger(), b=await openBrowserLedger();
++    const before=await a.request("2030-05");
++    const row={id:crypto.randomUUID(),date:"2030-05-07",kind:"expense",type:"Personal Expense",category:"Fixture",amount:3,notes:"",member_id:before.me.id};
++    try {
++      await a.request({action:"saveRecord",row});
++      const outcomes=await Promise.allSettled([a,b].map((handle,i) => handle.request({action:"saveRecord",old:row,row:{...row,amount:4+i}})));
++      const current=(await a.request("2030-05")).records[0];
++      const fresh={...row,id:crypto.randomUUID()};
++      let rolledBack=false;
++      try {await a.request({action:"import",records:[fresh,{...current,amount:99}]});}
++      catch {rolledBack=(await b.request("2030-05")).records.length===1;}
++      await b.request({action:"deleteRecord",row:current,old:current});
++      const empty=(await a.request("2030-05")).records.length===0;
++      const id="bill:"+crypto.randomUUID();
++      await a.request({action:"organizerSave",id,revision:0,body:{kind:"fixture"}});
++      let staleDoc=false;
++      try {await b.request({action:"organizerSave",id,revision:0,body:{}});} catch {staleDoc=true;}
++      return {writes:outcomes.filter(r=>r.status==="fulfilled").length,rolledBack,empty,staleDoc};
++    } finally {a.close();b.close();}
++  });
++  assert.deepEqual(checks,{writes:1,rolledBack:true,empty:true,staleDoc:true});
++  console.log("Profile isolation, workspace switching, mobile layout, concurrent writes and import rollback passed.");
++
++  await button(second,"Settings").click();
++  await button(second,"Clear browser budget").click();
++  assert.equal(await button(second,"Erase browser budget").isDisabled(),true);
++  await second.getByLabel("Type CLEAR to confirm").fill("CLEAR");
++  await button(second,"Erase browser budget").click();
++  await heading(second,"Choose your workspace");
++  await second.getByRole("link",{name:/Use this browser/}).click();
++  await heading(second,"Financial overview");
++  const clean=await readMonth(second,"2026-11");
++  assert.notEqual(clean.family.id,data.family.id);
++  assert.deepEqual([clean.records.length,clean.series.length,clean.docs.length,clean.members.length],[0,0,0,1]);
++  const denied=await profile();
++  await denied.addInitScript(() => Object.defineProperty(window,"indexedDB",{get:()=>{throw new DOMException("Unavailable","SecurityError");}}));
++  const deniedPage=await tab(denied);
++  await deniedPage.goto(origin+"/?workspace=device");
++  await heading(deniedPage,"Browser storage unavailable");
++  await deniedPage.getByRole("button",{name:"Retry browser storage"}).waitFor();
++  await denied.close();
++
++  const directory=await mkdtemp(path.join(tmpdir(),"budget-panda-browser-"));
++  let disk;
++  try {
++    disk=await profile(undefined,directory);
++    const first=await tab(disk);
++    await enter(first);
++    await add(first,"Expense","Train ticket",75);
++    await disk.close();
++    disk=await profile(undefined,directory);
++    const returned=await tab(disk);
++    await returned.goto(origin);
++    await heading(returned,"Financial overview");
++    const recovered=await readMonth(returned,"2026-11");
++    assert.equal(recovered.records[0].category,"Train ticket");
++    assert.equal(recovered.records[0].amount,75);
++  } finally {
++    await disk?.close();
++    await rm(directory,{recursive:true,force:true});
++  }
++  assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
++  console.log("Confirmed erasure, storage-denied handling, persistence across a browser restart, zero backend requests and zero uncaught page errors.");
++  await ctx.close();
++} finally {await browser.close();}
+diff --git a/studio/tests/guest-link.test.mjs b/studio/tests/guest-link.test.mjs
+--- a/studio/tests/guest-link.test.mjs
++++ b/studio/tests/guest-link.test.mjs
+@@ -44,3 +44,21 @@
+   const changedKey=guestLink('https://app.test',{...next,key:'sb_publishable_link'},false,true);
+   assert.deepEqual(await guestProject({config:next},changedKey,store,()=>{}),next);
+ });
++
++test('remembered guest project key rotation is explicit and leaves the old key intact when declined', async () => {
++  const before = {url:'https://guest.supabase.co',key:'sb_publishable_original'};
++  const after = {...before,key:'sb_publishable_rotated'};
++  const invitation = guestLink('https://app.test',after,false,true);
++  let value = JSON.stringify(before);
++  const store = {getItem:()=>value,setItem:(_,v)=>{value=v}};
++  let requested;
++  const deny = (origin, replacingKey) => {requested=[origin,replacingKey];return false};
++  assert.equal(await guestProject({},invitation,store,()=>{},deny),null);
++  assert.deepEqual(requested,[before.url,true]);
++  assert.deepEqual(JSON.parse(value),before);
++  assert.deepEqual(await guestProject({},'https://app.test/?area=guest',store,()=>{}),before);
++  assert.deepEqual(await guestProject({},invitation,store,()=>{},()=>true),after);
++  assert.deepEqual(await guestProject({},invitation,store,()=>{},()=>assert.fail('unchanged pair')),after);
++  assert.deepEqual(JSON.parse(value),after);
++  assert.deepEqual(await guestProject({pinned:true,config:before},invitation,store,()=>{}),before);
++});
+diff --git a/studio/tests/workspace-choice.test.mjs b/studio/tests/workspace-choice.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/studio/tests/workspace-choice.test.mjs
+@@ -0,0 +1,22 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { workspaceChoice } from "../src/workspace-choice.js";
++
++const route = (query, preference, callback = null) =>
++  workspaceChoice(new URLSearchParams(query), callback, () => preference);
++
++test("a first visit offers both workspaces and a return visit resumes the chosen one", () => {
++  assert.equal(route("", undefined), "choose");
++  for (const mode of ["device", "online"]) assert.equal(route("", mode), mode);
++  assert.equal(route("workspace=choose", "device"), "choose");
++  assert.equal(route("workspace=device", "online"), "device");
++  assert.equal(route("workspace=online", "device"), "online");
++  assert.equal(workspaceChoice(new URLSearchParams(), null, () => { throw Error("storage blocked"); }), "choose");
++});
++
++test("guest links, explicit cloud setup and authentication callbacks outrank a device preference", () => {
++  for (const query of ["area=guest", "area=groups", "setup=1", "code=fixture", "workspace=cloud", "view=groups", "area=guest&workspace=device"]) {
++    assert.equal(route(query, "device"), "online");
++  }
++  assert.equal(route("workspace=device", "device", {code: "fixture"}), "online");
++});
+diff --git a/tests/guest-receipts-upgrade.mjs b/tests/guest-receipts-upgrade.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/guest-receipts-upgrade.mjs
+@@ -0,0 +1,40 @@
++import assert from 'node:assert/strict';
++import {readFile, readdir} from 'node:fs/promises';
++import {DatabaseSync} from 'node:sqlite';
++import test from 'node:test';
++
++test('the guest receipt upgrade preserves pending acknowledgements and existing approved sessions', async () => {
++  const directory = new URL('../drizzle/', import.meta.url);
++  const migration = '0007_guest_request_receipts.sql';
++  const database = new DatabaseSync(':memory:');
++  try {
++    for (const file of (await readdir(directory)).filter(f => f.endsWith('.sql') && f < migration).sort()) {
++      database.exec(await readFile(new URL(file, directory), 'utf8'));
++    }
++    const now = Date.now();
++    const insert = database.prepare('INSERT INTO host_trip_devices(id,token_hash,trip_code,participant,email,label,state,requested,expires) VALUES(?,?,?,?,?,?,?,?,?)');
++    for (const [id,state,expiry] of [['live','pending',now+500000],['expired','pending',now-500000],['allowed','approved',now+1000000]]) {
++      insert.run(id,id+'-hash','TESTGROUP001','p','sample@example.test','Test device',state,now-1000000,expiry);
++    }
++    const before = database.prepare("SELECT * FROM host_trip_devices ORDER BY id").all();
++    const sql = await readFile(new URL(migration,directory),'utf8');
++    database.exec(sql);
++    database.exec(sql);
++    assert.deepEqual(database.prepare("SELECT * FROM host_trip_devices WHERE state!='receipt' ORDER BY id").all(),before);
++    const receipts = database.prepare("SELECT * FROM host_trip_devices WHERE state='receipt'").all();
++    assert.equal(receipts.length,1);
++    const receipt = receipts[0], pending = before.find(row=>row.id==='live');
++    assert.equal(receipt.id,'receipt:'+pending.id);
++    assert.equal(receipt.token_hash,'receipt:'+pending.token_hash);
++    assert.equal(receipt.trip_code,'receipt:'+pending.trip_code);
++    assert.equal(receipt.expires,pending.expires);
++    assert.equal(receipt.requested,pending.requested);
++    for (const field of ['email','participant','label']) assert.equal(receipt[field],'');
++    const plan = database.prepare('EXPLAIN QUERY PLAN SELECT requested FROM host_trip_devices WHERE token_hash=? AND trip_code=? AND expires>?').all('receipt:live-hash','receipt:TESTGROUP001',now);
++    assert.ok(plan.some(row=>row.detail.includes('host_trip_devices_token_hash_unique')));
++    const purge = database.prepare('EXPLAIN QUERY PLAN SELECT token_hash FROM host_trip_devices WHERE expires<=? ORDER BY expires LIMIT 96').all(now);
++    assert.ok(purge.some(row=>row.detail.includes('host_trip_device_expiry')));
++  } finally {
++    database.close();
++  }
++});
+diff --git a/tests/hosted-family.mjs b/tests/hosted-family.mjs
+--- a/tests/hosted-family.mjs
++++ b/tests/hosted-family.mjs
+@@ -463,15 +463,42 @@
+       const tripCode=(await expectOk(await action(master,{action:"organizerList",familyId}))).find(d=>d.id===id).body.trip_code;
+       const requestDevice=(overrides={})=>post(null,{action:"guestRequest",tripCode,email,deviceLabel:"Travel phone",...overrides});
+       const manageDevice=(actor,actionName,deviceId)=>action(actor,{action:actionName,tripCode,deviceId});
+-      await denied(await requestDevice({email:"other@example.test"}));
++      const unassigned=await expectOk(await requestDevice({email:"other@example.test"}));
++      const absentCode="0".repeat(12);
++      const absent=await expectOk(await requestDevice({tripCode:absentCode}));
++      const receiptStatus=(code,token)=>post(null,{action:"guestStatus",tripCode:code,guestSession:token});
++      for(const [code,receipt] of [[tripCode,unassigned],[absentCode,absent]]){
++        assert.match(receipt.token,/^[a-f0-9]{64}$/);
++        const state=await expectOk(await receiptStatus(code,receipt.token));
++        assert.equal(state.state,"pending");assert.equal(state.label,"Requested device");
++        await denied(await post(null,{action:"guestTrip",tripCode:code,guestSession:receipt.token}));
++        await denied(await post(null,{action:"guestExpense",tripCode:code,guestSession:receipt.token}));
++      }
++      const hidden=sqlite.prepare("SELECT id,email,label FROM host_trip_devices WHERE state='receipt'").all();
++      assert.equal(hidden.length,2);
++      assert.equal(hidden[0].email,"");assert.equal(hidden[0].label,"");
++      await denied(await manageDevice(master,"guestApprove",hidden[0].id));
++      assert.equal((await expectOk(await manageDevice(master,"guestDevices"))).length,0);
++      await expectOk(await post(null,{action:"guestLogout",guestSession:absent.token}));
++      await denied(await receiptStatus(absentCode,absent.token));
+       await denied(await post(null,{action:"guestLogin",tripCode,email,pass:"ab".repeat(16)}));
+       const {token}=await expectOk(await requestDevice());
+       const guest=(actionName,guestSession=token)=>post(null,{action:actionName,tripCode,guestSession});
+-      assert.equal((await expectOk(await guest("guestStatus"))).state,"pending");
++      const pendingStatus=await expectOk(await guest("guestStatus"));
++      assert.equal(pendingStatus.state,"pending");
++      assert.equal(pendingStatus.label,"Requested device");
++      assert.deepEqual(Object.keys(pendingStatus).sort(),Object.keys(await expectOk(await receiptStatus(tripCode,unassigned.token))).sort());
+       await denied(await guest("guestTrip"));
+       await denied(await manageDevice(memberA,"guestDevices"));
+       const rows=await expectOk(await manageDevice(master,"guestDevices"));
+       assert.equal(rows.length,1);assert.equal(rows[0].token_hash,undefined);
++      const queued=[];
++      for(let i=0;i<7;i++)queued.push((await expectOk(await requestDevice())).token);
++      const overflow=await expectOk(await requestDevice());
++      assert.equal((await expectOk(await guest("guestStatus",overflow.token))).state,"pending");
++      assert.equal((await expectOk(await manageDevice(master,"guestDevices"))).length,8);
++      await denied(await guest("guestTrip",overflow.token));
++      for(const extra of queued)await expectOk(await post(null,{action:"guestLogout",guestSession:extra}));
+       await denied(await manageDevice(other,"guestApprove",rows[0].id));
+       await expectOk(await manageDevice(master,"guestApprove",rows[0].id));
+       assert.equal((await expectOk(await guest("guestStatus"))).state,"approved");
+@@ -502,12 +529,22 @@
+       const browser=await expectOk(await requestDevice());
+       const [pending]=await expectOk(await manageDevice(master,"guestDevices"));
+       await expectOk(await manageDevice(master,"guestRevoke",pending.id));
++      assert.equal((await expectOk(await guest("guestStatus",browser.token))).state,"pending");
++      await denied(await guest("guestTrip",browser.token));
++      const expiryRow=sqlite.prepare("UPDATE host_trip_devices SET expires=0 WHERE token_hash=?");
++      expiryRow.run("receipt:"+sha(browser.token));
+       await denied(await guest("guestStatus",browser.token));
++      expiryRow.run("receipt:"+sha(unassigned.token));
++      await denied(await receiptStatus(tripCode,unassigned.token));
+       const replacement=await expectOk(await requestDevice());
+       const [next]=await expectOk(await manageDevice(master,"guestDevices"));
+       await expectOk(await manageDevice(master,"guestApprove",next.id));
++      const awaiting=await expectOk(await requestDevice());
+       await expectOk(await manage(3,{...current,participants:current.participants.map(p=>({...p,guest_email:""}))}));
+       await denied(await guest("guestTrip",replacement.token));
++      await denied(await guest("guestStatus",replacement.token));
++      assert.equal((await expectOk(await guest("guestStatus",awaiting.token))).state,"pending");
++      await denied(await guest("guestTrip",awaiting.token));
+       await expectOk(await manage(4,current));await denied(await guest("guestTrip",replacement.token));
+     });
+     await t.test("imports are atomic and replay-safe", async () => {

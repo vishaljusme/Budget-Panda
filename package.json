@@ -1,0 +1,36 @@
+{
+  "name": "budget-panda",
+  "version": "3.2.0-rc.2",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.mjs",
+    "test:db": "node tests/db-access.mjs",
+    "test:security": "npm test && npm run test:db && node tests/index-plan.mjs",
+    "test:security:browser": "npm run build && node tests/browser-storage.mjs && node tests/theme-browser.mjs",
+    "test:platform": "npm --prefix infra test",
+    "test:postgres": "node infra/test/standalone.mjs",
+    "deploy:buttons": "node infra/buttons.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.0",
+    "@supabase/supabase-js": "2.99.2",
+    "jspdf": "4.2.1",
+    "lucide-react": "^0.468.0",
+    "qrcode.react": "4.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@tesseract.js-data/eng": "1.0.0",
+    "tesseract.js-core": "6.0.0",
+    "vite": "^7.2.2"
+  }
+}

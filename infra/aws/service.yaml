@@ -1,0 +1,209 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Budget-Panda staging service in existing private subnets behind a dedicated HTTPS ALB listener
+Parameters:
+  VpcId: {Type: AWS::EC2::VPC::Id}
+  PrivateSubnets: {Type: 'List<AWS::EC2::Subnet::Id>'}
+  AlbGroup: {Type: AWS::EC2::SecurityGroup::Id}
+  DbGroup: {Type: AWS::EC2::SecurityGroup::Id}
+  DatabasePort: {Type: Number, Default: 5432, MinValue: 1024, MaxValue: 65535}
+  Listener: {Type: String, Description: ARN of existing HTTPS listener with deny-by-default catch-all}
+  RulePriority: {Type: Number, Default: 110, MinValue: 1, MaxValue: 50000}
+  SiteHost: {Type: String, AllowedPattern: '[a-z0-9.-]+'}
+  RepositoryArn: {Type: String, Description: ECR repository ARN}
+  Image: {Type: String, AllowedPattern: '[^ ]+@sha256:[0-9a-f]{64}'}
+  ProfileParameterArn: {Type: String, Description: ARN of SSM String containing the non-secret profile JSON used to build the image}
+  RuntimeSecretArn: {Type: String, Description: ARN of runtime-only Secrets Manager secret}
+  RuntimeKeyArn: {Type: String, Default: '', Description: Optional customer-managed Secrets Manager key ARN}
+  FilesBucket: {Type: String, Default: '', AllowedPattern: '([a-z0-9][a-z0-9.-]{1,61}[a-z0-9])?'}
+  AlertTopicArn: {Type: String, Description: ARN of existing operator SNS topic with confirmed subscribers}
+  CpuType: {Type: String, AllowedValues: [X86_64, ARM64], Default: X86_64}
+  CacheSecurityGroup: {Type: String, Default: '', Description: Optional security group ID of TLS Redis on 6379}
+Conditions:
+  Files: !Not [!Equals [!Ref FilesBucket, '']]
+  Kms: !Not [!Equals [!Ref RuntimeKeyArn, '']]
+  Cache: !Not [!Equals [!Ref CacheSecurityGroup, '']]
+Resources:
+  Cluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterSettings: [{Name: containerInsights, Value: enabled}]
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties: {RetentionInDays: 30}
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+  Tasks:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      VpcId: !Ref VpcId
+      GroupDescription: Private API behind the selected ALB
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 8787, ToPort: 8787, SourceSecurityGroupId: !Ref AlbGroup}
+      SecurityGroupEgress:
+        - {IpProtocol: tcp, FromPort: !Ref DatabasePort, ToPort: !Ref DatabasePort, DestinationSecurityGroupId: !Ref DbGroup}
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0}
+        - {IpProtocol: tcp, FromPort: 587, ToPort: 587, CidrIp: 0.0.0.0/0}
+        - !If [Cache, {IpProtocol: tcp, FromPort: 6379, ToPort: 6379, DestinationSecurityGroupId: !Ref CacheSecurityGroup}, !Ref 'AWS::NoValue']
+  DatabaseIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref DbGroup
+      SourceSecurityGroupId: !Ref Tasks
+      IpProtocol: tcp
+      FromPort: !Ref DatabasePort
+      ToPort: !Ref DatabasePort
+  CacheIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Condition: Cache
+    Properties:
+      GroupId: !Ref CacheSecurityGroup
+      SourceSecurityGroupId: !Ref Tasks
+      IpProtocol: tcp
+      FromPort: 6379
+      ToPort: 6379
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ecs-tasks.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition: {StringEquals: {'aws:SourceAccount': !Ref 'AWS::AccountId'}}
+      Policies:
+        - PolicyName: PullAndLog
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - {Effect: Allow, Action: 'ecr:GetAuthorizationToken', Resource: '*'}
+              - {Effect: Allow, Action: ['ecr:BatchGetImage','ecr:GetDownloadUrlForLayer','ecr:BatchCheckLayerAvailability'], Resource: !Ref RepositoryArn}
+              - {Effect: Allow, Action: ['logs:CreateLogStream','logs:PutLogEvents'], Resource: !GetAtt Logs.Arn}
+              - {Effect: Allow, Action: 'ssm:GetParameters', Resource: !Ref ProfileParameterArn}
+  RuntimeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ecs-tasks.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition: {StringEquals: {'aws:SourceAccount': !Ref 'AWS::AccountId'}}
+      Policies:
+        - PolicyName: RuntimeOnly
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - {Effect: Allow, Action: 'secretsmanager:GetSecretValue', Resource: !Ref RuntimeSecretArn}
+              - !If
+                - Kms
+                - Effect: Allow
+                  Action: kms:Decrypt
+                  Resource: !Ref RuntimeKeyArn
+                  Condition:
+                    StringEquals:
+                      kms:ViaService: !Sub 'secretsmanager.${AWS::Region}.${AWS::URLSuffix}'
+                      kms:EncryptionContext:SecretARN: !Ref RuntimeSecretArn
+                - !Ref 'AWS::NoValue'
+              - !If
+                - Files
+                - Effect: Allow
+                  Action: ['s3:GetObject','s3:PutObject','s3:DeleteObject']
+                  Resource: !Sub 'arn:${AWS::Partition}:s3:::${FilesBucket}/records/*'
+                - !Ref 'AWS::NoValue'
+  Definition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Cpu: '1024'
+      Memory: '2048'
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      RuntimePlatform: {CpuArchitecture: !Ref CpuType, OperatingSystemFamily: LINUX}
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      TaskRoleArn: !GetAtt RuntimeRole.Arn
+      ContainerDefinitions:
+        - Name: panda
+          Image: !Ref Image
+          Essential: true
+          User: '1000'
+          ReadonlyRootFilesystem: true
+          LinuxParameters: {InitProcessEnabled: true, Capabilities: {Drop: [ALL]}}
+          PortMappings: [{ContainerPort: 8787, Protocol: tcp}]
+          Environment:
+            - {Name: BP_SECRET_ARN, Value: !Ref RuntimeSecretArn}
+            - {Name: BP_TRUST_ALB, Value: '1'}
+          Secrets:
+            - {Name: BP_CONFIG_JSON, ValueFrom: !Ref ProfileParameterArn}
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-region: !Ref 'AWS::Region'
+              awslogs-group: !Ref Logs
+              awslogs-stream-prefix: api
+          HealthCheck:
+            Command: [CMD-SHELL, 'curl -fsS http://127.0.0.1:8787/readyz || exit 1']
+            Interval: 30
+            Retries: 3
+            Timeout: 5
+            StartPeriod: 60
+  Targets:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      VpcId: !Ref VpcId
+      TargetType: ip
+      Protocol: HTTP
+      Port: 8787
+      HealthCheckPath: /readyz
+      HealthCheckIntervalSeconds: 30
+      HealthCheckTimeoutSeconds: 5
+  Route:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref Listener
+      Priority: !Ref RulePriority
+      Conditions: [{Field: host-header, Values: [!Ref SiteHost]}]
+      Actions: [{Type: forward, TargetGroupArn: !Ref Targets}]
+  Service:
+    Type: AWS::ECS::Service
+    DependsOn: [Route, DatabaseIngress]
+    Properties:
+      Cluster: !Ref Cluster
+      TaskDefinition: !Ref Definition
+      DesiredCount: 1
+      LaunchType: FARGATE
+      HealthCheckGracePeriodSeconds: 90
+      DeploymentConfiguration:
+        DeploymentCircuitBreaker: {Enable: true, Rollback: true}
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: DISABLED
+          SecurityGroups: [!Ref Tasks]
+          Subnets: !Ref PrivateSubnets
+      LoadBalancers:
+        - {ContainerName: panda, ContainerPort: 8787, TargetGroupArn: !Ref Targets}
+  ServerErrors:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref Logs
+      FilterPattern: '{ $.code >= 500 }'
+      MetricTransformations:
+        - MetricName: ServerErrors
+          MetricNamespace: !Sub 'BudgetPanda/${AWS::StackName}'
+          MetricValue: '1'
+  Alarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: !Sub 'BudgetPanda/${AWS::StackName}'
+      MetricName: ServerErrors
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopicArn]
+Outputs:
+  TargetGroup: {Value: !Ref Targets}
+  Role: {Value: !GetAtt RuntimeRole.Arn}
+  LogGroup: {Value: !Ref Logs}

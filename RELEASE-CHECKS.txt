@@ -1,0 +1,6 @@
+Budget-Panda 3.2.0-rc2     15 December 2026     Staging release
+Start with README.md and docs/platform/Release.md for all nine controls and provider status.
+The existing Supabase setup file is unchanged from the verified 3.0.0 release.
+Included dist is built without project credentials. For cloud sign-in rebuild using the provider guide.
+Android 3.2.0-rc2 is the 1.2.0 launcher upgrade line. Mobile 3.1.0 remains separate.
+No production changes were made. Run destination checks before promoting.

@@ -1,0 +1,19 @@
+# Server only. Supply secrets in restricted JSON, SSM SecureString OR Secrets Manager.
+BP_CONFIG=/etc/budget-panda/config.json
+BP_SECRETS_FILE=/etc/budget-panda/secrets.json
+# BP_SECRET_ARN=arn:aws:secretsmanager:REGION:ACCOUNT:secret:NAME
+# BP_PARAMETER=/budget-panda/runtime
+# BP_CONFIG_JSON=...      # nonsecret profile for ECS
+BP_DIST=/opt/budget-panda/current/dist
+BP_AUTH_BIN=/opt/budget-panda/current/services/auth
+BP_AUTH_DIR=/opt/budget-panda/current/services
+BP_REST_BIN=/opt/budget-panda/current/services/postgrest
+# Only when direct connections are blocked and the proxy overwrites X-Real-IP
+BP_TRUST_FRONT=1
+# ADMIN COMMANDS ONLY
+# BP_ADMIN_FILE=/etc/budget-panda/admin-uri
+# BP_ADMIN_URL=
+# BP_TRANSFER_URL=
+# BP_TRANSFER_CA=
+# BP_ID_MAP=
+# BP_DEST_SECRETS_FILE=

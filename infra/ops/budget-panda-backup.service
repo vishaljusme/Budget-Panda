@@ -1,0 +1,15 @@
+[Unit]
+Description=Budget-Panda protected PostgreSQL backup
+After=network-online.target
+[Service]
+Type=oneshot
+User=bpbackup
+WorkingDirectory=/opt/budget-panda/current
+Environment=BP_CONFIG=/etc/budget-panda/config.json BP_SECRETS_FILE=/etc/budget-panda/backup.json BP_ADMIN_FILE=/etc/budget-panda/admin-uri
+ExecStart=/usr/bin/node infra/cli.mjs backup
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/backups/budget-panda
+PrivateTmp=yes
+NoNewPrivileges=yes
+UMask=0077

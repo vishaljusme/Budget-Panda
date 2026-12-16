@@ -1,0 +1,78 @@
+.money-tools {display:grid;gap:16px;min-width:0}
+.money-box {min-width:0}
+.money-title,.money-heading,.bill-info,.bill-actions {display:flex;align-items:center;gap:10px}
+.money-title {justify-content:space-between;flex-wrap:wrap}
+.money-title h3,.bill-info h3,.money-metric h3 {margin:0}
+.money-title p,.money-heading small,.bill-info small,.bill-value small,.money-metric small,.review-list small {display:block;color:var(--soft);font-size:12px;margin-top:3px}
+.money-title h2,.money-heading h2 {margin:0}
+.money-icon {width:36px;height:36px;border-radius:10px;display:inline-grid;place-items:center;flex:none}
+.money-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.money-metric {display:flex;align-items:flex-start;gap:12px;border:1px solid var(--line);border-radius:var(--radius);padding:18px;background:var(--white)}
+.money-metric>div {min-width:0}
+.money-metric h3 {color:var(--soft);font-size:13px;font-weight:570}
+.money-metric strong {display:block;margin-top:4px;font-size:clamp(22px,2vw,32px);line-height:1.18;letter-spacing:-.04em;overflow-wrap:anywhere}
+.money-metric strong,.bill-value,.review-table,.review-list strong,.review-pair .money-title b {font-variant-numeric:tabular-nums}
+.money-box fieldset {border:0;padding:0;margin:0;min-width:0}
+.quick-fields {margin-top:14px}
+.quick-fields fieldset,.bill-fields {display:grid;grid-template-columns: repeat(3,minmax(0,1fr));gap:9px;align-items:end}
+.quick-fields label,.bill-fields label {display:block;min-width:0;font-size:13px;font-weight:580}
+.quick-fields input,.quick-fields select,.bill-fields input,.bill-fields select {display:block;width:100%;min-width:0;margin-top:5px;padding:8px 10px;background:var(--white);color:var(--ink);border:1px solid var(--control);border-radius:7px;min-height:41px;font-size:14px}
+.field-optional {font-size:12px;font-weight:400;color:var(--soft)}
+.quick-fields .btn {min-height:41px;justify-self:start}
+.quick-fields label:has(.allocation-help),.quick-fields .allocation-field {grid-column:span 2}
+.quick-fields .allocation-help {margin:4px 0 0}
+.quick-fields fieldset {align-items:start}
+.quick-picks {display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.quick-picks button {border:1px solid var(--line);border-radius:16px;padding:4px 9px;font-size:12px;color:var(--soft)}
+.quick-picks button[aria-pressed="true"],.quick-picks button:hover {color:var(--violet);background:var(--softviolet);border-color:var(--violet)}
+.bill-form {background:var(--muted-surface);border:1px solid var(--line);border-radius:10px;margin:15px 0;padding:14px}
+.bill-form h3 {font-size:16px}
+.bill-fields {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:9px}
+.bill-filters {margin:16px 0 4px;width:max-content;max-width:100%}
+.bill-row {display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}
+.bill-row:last-child {border-bottom:0}
+.bill-info {min-width:0}
+.bill-info > div {min-width:0}
+.bill-info h3 {font-size:15px;font-weight:620;overflow-wrap:anywhere}
+.bill-value {text-align:right}
+.bill-value strong {font-size:16px}
+.bill-actions {justify-content:flex-end;gap:6px}
+.bill-actions .btn,.bill-actions .iconbtn {min-height:34px}
+.money-empty {display:grid;place-items:center;gap:7px;text-align:center;padding:28px 8px;color:var(--soft);font-size:14px}
+.money-empty.compact {padding:15px 8px}
+.review-table-scroll {overflow-x:auto;max-width:100%;margin-top:15px}
+.review-table {width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+.review-table td,.review-table th {text-align:right}
+.review-table thead th,.review-table td,.review-table tbody th {padding:10px 9px}
+.review-table th:first-child {text-align:left}
+.review-table tbody th {white-space:normal;overflow-wrap:anywhere;min-width:9rem;font-size:14px;font-weight:550;letter-spacing:0;text-transform:none;color:var(--ink);background:var(--white);border-block:0;border-bottom:1px solid var(--line)}
+.money-box .late-text {color:var(--negative)}
+.review-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.review-hint {font-size:13px;color:var(--soft);margin:7px 0}
+.review-list {list-style:none;padding:0;margin:13px 0 0}
+.review-list li {display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);font-size:14px;padding:10px 0}
+.review-list li>div {overflow-wrap:anywhere;min-width:0}
+@media(max-width:1100px) {
+  .quick-fields fieldset {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quick-fields .allocation-field{grid-column:auto}
+  .money-metric {gap:8px;padding:13px}
+}
+@media(max-width:680px) {
+  .money-metrics,.review-pair {grid-template-columns:1fr}
+  .money-metrics {gap:7px}
+  .money-metric {align-items:center}
+  .money-metric>div {flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:baseline}
+  .money-metric strong {font-size:20px;grid-area:1 / 2 / span 2;text-align:right;align-self:center;margin:0;max-width:9rem}
+  .money-metric small {margin:0}
+  .quick-fields fieldset,.bill-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quick-fields .btn {grid-column:1/-1;grid-row:auto}
+  .quick-fields input,.quick-fields select,.bill-fields input,.bill-fields select {min-height:44px;font-size:16px}
+  .quick-picks button,.bill-filters button {min-height:38px}
+  .bill-row {grid-template-columns:minmax(0,1fr) auto;gap:7px 10px}
+  .bill-actions {grid-column:1/-1}
+  .bill-actions .iconbtn,.bill-actions .btn {min-height:42px}
+}
+@media(max-width:390px) {
+  .bill-fields,.quick-fields fieldset {grid-template-columns:1fr}
+  .quick-fields label:nth-child(n),.quick-fields .btn {grid-column:1;grid-row:auto}
+}

@@ -1,0 +1,4 @@
+browser · descriptor and static artifact scan passed
+managed · descriptor and static artifact scan passed
+self-hosted · descriptor and static artifact scan passed
+postgres · descriptor and static artifact scan passed

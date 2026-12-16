@@ -1,0 +1,8 @@
+[Unit]
+Description=Nightly Budget-Panda snapshot
+[Timer]
+OnCalendar=*-*-* 02:00:00 UTC
+Persistent=yes
+RandomizedDelaySec=5min
+[Install]
+WantedBy=timers.target

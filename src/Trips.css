@@ -1,0 +1,48 @@
+.trip-work{display:grid;gap:16px}.trip-panel{padding:clamp(16px,2.5vw,30px)}.trip-panel header,.trip-panel header>div,.trip-actions,.trip-inline,.trip-picks,.trip-line,.trip-list-item{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.trip-panel header,.trip-line,.trip-list-item{justify-content:space-between}.trip-panel h2,.trip-panel h3{margin:0 0 .45em}.trip-panel header h2{margin:0}.trip-panel header svg{color:var(--violet)}.trip-total{display:grid;gap:4px;padding:16px;background:var(--softviolet);border-radius:12px;margin:14px 0}.trip-total strong{font-size:1.8rem}.trip-line,.trip-list-item{padding:11px 0;border-bottom:1px solid var(--line);width:100%;text-align:left;overflow-wrap:anywhere}.trip-line small,.trip-list-item small{display:block;color:var(--soft)}.trip-panel label{display:grid;gap:7px;margin-top:12px}.trip-panel input{width:100%}.tripform fieldset{display:grid;gap:12px;min-width:0;border:0;padding:0}.trip-picks label,.trip-check{display:inline-flex!important;align-items:center;gap:6px}.tripform input[type=checkbox]{width:auto;min-height:0}.trip-inline input{flex:1;min-width:100px}.trip-split>div{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0}.trip-split .trip-numeric{width:6rem}.trip-chip{border-radius:8px;background:var(--muted-surface);padding:4px 8px}.trip-list-item:hover{background:var(--hover)}
+@media print {
+  body:has(.trip-work) .sidebar,body:has(.trip-work) .topbar,body:has(.trip-work) .pageheading,.trip-work button,.trip-work .trip-actions,.trip-work details,.trip-work label{display:none!important}
+  body:has(.trip-work) .frame{display:block} .trip-panel{box-shadow:none;break-inside:avoid;color:#181818;background:white}
+}
+.travel-shell{min-height:100dvh;background:var(--bg);color:var(--ink)}
+.travel-bar,.travel-brand,.travel-controls,.travel-heading{display:flex;align-items:center;gap:12px}
+.travel-bar{justify-content:space-between;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--white)}
+.travel-brand img{height:38px;width:38px;object-fit:contain}.travel-brand b{font-size:1.16rem;white-space:nowrap}.travel-brand span{border-left:1px solid var(--line);padding-left:12px;color:var(--soft)}
+.travel-controls{flex-wrap:wrap}.travel-content{max-width:1050px;margin:0 auto;padding:clamp(16px,4vw,46px) clamp(14px,4vw,40px) 4rem}
+.travel-heading{margin-bottom:24px}.travel-heading p{color:var(--soft);margin:0 0 3px}.travel-heading h1{margin:0;font-size:clamp(1.7rem,4vw,2.6rem);letter-spacing:-.04em}
+.travel-icon{padding:14px;background:var(--softviolet);color:var(--violet);border-radius:15px;display:grid;place-items:center}
+.travel-welcome{max-width:580px;margin:auto}.travel-welcome form,.guest-assignment,.travel-detail{display:grid;gap:14px}.guest-assignment{border-top:1px solid var(--line);padding-top:10px}
+.travel-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.travel-metrics .trip-total{margin:0}.travel-detail .trip-line span{min-width:0}.travel-detail h2{overflow-wrap:anywhere}
+@media(max-width:480px){.travel-bar{gap:8px}.travel-brand{gap:6px}.travel-brand b{font-size:1rem}.travel-brand img{width:30px;height:30px}.travel-bar .btn{font-size:.85rem;min-height:36px}.travel-controls{gap:4px}}
+@media print{.travel-bar,.travel-heading,.travel-controls{display:none!important}.travel-content{max-width:none;padding:0}}
+.trip-access-id{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 15px;border:1px solid var(--line);border-radius:10px}
+.trip-access-id small,.trip-access-id strong{display:block}.trip-access-id small{color:var(--soft)}.trip-access-id strong{font-family:ui-monospace,monospace;letter-spacing:.07em;user-select:all}
+.trip-current-account,.trip-access-summary p{overflow-wrap:anywhere}.trip-current-account{color:var(--soft)}
+.trip-access-summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem}.trip-access-summary p{margin:.5rem 0;flex:1 1 15rem}
+.travel-welcome label{display:grid;gap:6px}.travel-welcome input{box-sizing:border-box;width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:.65rem .8rem;background:var(--white);color:inherit;font:inherit}
+
+@media screen {
+  .travel-heading {position: relative; isolation: isolate; overflow: hidden; padding: clamp(20px,3vw,34px); border-radius: 20px; background: var(--signature-surface); color: #fff; box-shadow: var(--surface-shadow);}
+  .travel-heading .engraving {z-index: -1; inset: -70% -4% -80% 58%; mask-image: linear-gradient(110deg, transparent, black 62%);}
+  .travel-heading p {color: #e0e5ee; font-size: .88rem;}
+  .travel-heading h1 {font-weight: 620; line-height: 1.1; letter-spacing: -.055em;}
+  .travel-heading .travel-icon {background: #ffffff12; border: 1px solid #ffffff38; color: #f3e5bf;}
+  .travel-welcome {border-radius: 18px; box-shadow: var(--surface-shadow);}
+}
+.group-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.group-metrics>div{display:grid;align-content:center;gap:8px;min-width:0;padding:clamp(14px,2.5vw,25px);border:1px solid var(--line);border-radius:16px;background:var(--white);box-shadow:var(--surface-shadow)}
+.group-metrics span,.group-card small,.device-note,.receipt-editor small,.group-empty p{color:var(--soft)}
+.group-metrics strong{font-size:clamp(1.2rem,3vw,2rem);line-height:1.1;letter-spacing:-.045em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.group-filter{display:inline-flex;gap:3px;margin:16px 0;padding:4px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.group-filter button{padding:6px 14px;color:var(--soft);border-radius:7px;font:inherit}.group-filter button[aria-pressed=true]{background:var(--white);color:var(--ink);box-shadow:0 1px 5px #0002}
+.group-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px}
+.group-card{display:flex;align-items:center;gap:12px;min-width:0;text-align:left;padding:15px;border-radius:14px;border:1px solid var(--line);background:var(--white);color:var(--ink);transition:transform .16s,border-color .16s}.group-card:hover{transform:translateY(-2px);border-color:var(--violet)}
+.group-glyph,.group-empty>svg{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:11px;background:var(--softviolet);color:var(--violet)}
+.group-card-title{display:grid;gap:2px;overflow-wrap:anywhere;min-width:0}.group-card strong{margin-left:auto;font-variant-numeric:tabular-nums}.group-card small{font-size:.85rem}
+.group-empty{padding:clamp(18px,4vw,42px);border:1px dashed var(--line);border-radius:12px;text-align:center}.group-empty>svg{padding:10px;margin:0 auto 12px}.group-empty h3,.group-empty p{margin:5px 0}.group-empty .textlink{margin-top:8px}
+.device-note{font-size:.9rem;margin:20px 0;max-width:76ch}.receipt-editor{display:grid;gap:13px}.tripform fieldset.receipt-item{padding:10px 14px 14px;border:1px solid var(--line);border-radius:10px}.receipt-item legend{padding:0 5px;color:var(--soft);font-size:.86rem}.receipt-fields{display:grid;align-items:end;grid-template-columns:minmax(8em,1fr) minmax(5em,.5fr) auto;gap:8px}.receipt-fields .btn{padding:0 10px}
+.receipt-summary{background:var(--softviolet);padding:12px 16px;border-radius:10px}.receipt-summary>div{display:flex;justify-content:space-between;gap:12px;padding:3px}
+@media(max-width:550px){.group-metrics{gap:6px}.group-metrics>div{padding:10px 8px;border-radius:10px}.group-metrics span{font-size:.84rem}.group-metrics strong{font-size:1.1rem}.group-card{padding:12px}.receipt-fields{grid-template-columns:minmax(0,1fr) minmax(0,.7fr) auto}.travel-content{padding-left:12px;padding-right:12px}.receipt-fields input{width:100%;min-width:0}}
+@media(prefers-reduced-motion:reduce){.group-card{transition:none}.group-card:hover{transform:none}}
+@media print{.device-note,.group-filter{display:none}}
+.guest-management{margin:12px 0}.guest-management summary,.trip-work details summary{cursor:pointer;font-weight:600}.guest-management[open] summary{margin-bottom:10px}

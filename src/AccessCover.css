@@ -1,0 +1,64 @@
+.access-page {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 4vw, 68px);
+  background: radial-gradient(ellipse at 18% 16%, var(--softviolet), transparent 54%), var(--bg);
+}
+.access-card {
+  display: grid;
+  grid-template-columns: minmax(260px, .9fr) minmax(325px, 1.08fr);
+  width: min(100%, 960px);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: var(--surface-shadow), 0 26px 72px -43px color-mix(in srgb, var(--ink) 60%, transparent);
+  overflow: hidden;
+}
+.content .access-card {margin: 1vh auto;}
+.access-cover {
+  position: relative;
+  display: flex;
+  isolation: isolate;
+  overflow: hidden;
+  flex-direction: column;
+  padding: clamp(24px, 4vw, 48px);
+  min-height: 480px;
+  color: white;
+  background: var(--signature-surface);
+}
+.access-cover > :not(.engraving) {position: relative; z-index: 1;}
+.access-brand {display: flex; align-items: center; gap: 12px;}
+.access-brand img {width: 42px; height: 42px; object-fit: contain; border-radius: 13px; background: #fff; padding: 4px;}
+.access-brand b {font-size: 1.38rem; letter-spacing: -.05em;}
+.access-intro {margin: clamp(42px, 5.8vw, 86px) 0 auto;}
+.access-title {font-weight: 640; font-size: clamp(2.8rem, 4.5vw, 4.2rem); line-height: .99; letter-spacing: -.07em; color: #fff;}
+.access-intro p {max-width: 29ch; margin-top: 18px; font-size: 1rem; line-height: 1.55; color: #e3e8f0;}
+.access-cover .engraving {inset: auto -21% -13% 12%; height: 53%; opacity: .92;}
+.access-fields {min-width: 0; padding: clamp(24px, 4.2vw, 54px);}
+.access-fields h1 {font-size: clamp(1.45rem, 2.3vw, 2.05rem); letter-spacing: -.045em;}
+.access-fields > p {margin-bottom: 18px;}
+.access-fields .btn.wide {min-height: 44px; margin-top: 8px;}
+.access-fields input {min-width: 0; min-height: 44px; color: var(--ink); background: var(--white);}
+.access-fields .section-icon {border: 1px solid color-mix(in srgb, var(--violet) 15%, var(--line));}
+.access-fields .configlink {margin-top: 22px;}
+.access-fields .setup + .btn {margin-top: 18px;}
+.access-fields .setup ~ .btn {display: inline-flex; margin-right: 8px;}
+.family-profile-chip {display:flex; gap:8px; align-items:center;}
+@media(max-width: 950px) {
+  .content .access-card {grid-template-columns: 1fr;}
+  .content .access-cover {min-height: auto; padding: 18px 24px;}
+  .content .access-intro {display: none;}
+}
+@media(max-width: 680px) {
+  .access-card {grid-template-columns: 1fr; border-radius: 18px;}
+  .access-cover {min-height: auto; padding: 20px 24px;}
+  .access-brand img {width: 34px; height: 34px; border-radius: 10px;}
+  .access-intro {display: none;}
+  .access-cover .engraving {inset: -70% -9% -100% auto; width: 48%; height: auto; opacity: .55;}
+  .access-fields input {font-size: 16px;}
+}
+.access-cover .cover-groups{display:inline-flex;align-self:flex-start;align-items:center;min-height:42px;margin-top:18px;padding:6px 13px;color:white;border:1px solid #ffffff66;border-radius:9px;background:#141f474f;text-decoration:none;font-weight:550}
+.cover-groups:focus-visible{outline:2px solid white;outline-offset:3px}
+
+.browser-household-name {padding:0;}

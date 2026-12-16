@@ -1,0 +1,29 @@
+[Unit]
+Description=Budget-Panda gateway, identity and REST services
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=budgetpanda
+Group=budgetpanda
+WorkingDirectory=/opt/budget-panda/current
+Environment=BP_CONFIG=/etc/budget-panda/config.json BP_SECRETS_FILE=/etc/budget-panda/secrets.json
+Environment=BP_AUTH_DIR=/opt/budget-panda/current/services BP_AUTH_BIN=/opt/budget-panda/current/services/auth BP_REST_BIN=/opt/budget-panda/current/services/postgrest
+Environment=BP_TRUST_FRONT=1 BP_DIST=/opt/budget-panda/current/dist
+ExecStart=/usr/bin/node infra/gateway.mjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+StateDirectory=budget-panda
+UMask=0077
+[Install]
+WantedBy=multi-user.target

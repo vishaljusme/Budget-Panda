@@ -1,0 +1,316 @@
+[
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "edit-request",
+    "title": "Direct Supabase edits may leave prior expense details in request logs",
+    "description": "An owner editing a one-time expense sent prior fields as URL filters. The local observation recorded field names only. Hosted logging and disclosure were outside the fixture.",
+    "claimed_root_cause": "The client matches the previous record in the URL to detect concurrent edits. A service retaining full query strings could preserve earlier amounts and notes.",
+    "trace": [
+      {
+        "file": "src/Workspace.jsx",
+        "line": 365,
+        "scope": "changeRecord",
+        "description": "An entry save supplies both the edited and previous rows. A one-time edit skips scheduling.",
+        "kind": "entrypoint"
+      },
+      {
+        "file": "src/Workspace.jsx",
+        "line": 410,
+        "scope": "changeRecord",
+        "description": "For an existing record outside the ledger service, the client builds a direct records update.",
+        "kind": "propagation"
+      },
+      {
+        "file": "src/data.js",
+        "line": 163,
+        "scope": "slim",
+        "description": "The record projection retains the date, kind, category, type, amount, notes and member ID.",
+        "kind": "propagation"
+      },
+      {
+        "file": "src/Workspace.jsx",
+        "line": 359,
+        "scope": "matched",
+        "description": "The helper adds equality or null filters for previous values and handles a false sharing flag separately.",
+        "kind": "propagation"
+      },
+      {
+        "file": "src/Workspace.jsx",
+        "line": 417,
+        "scope": "changeRecord",
+        "description": "The update selects the ID and sends the prior-record filters in its URL.",
+        "kind": "sink"
+      }
+    ],
+    "evidence": [
+      {
+        "file": "src/Workspace.jsx",
+        "line": 407,
+        "description": "The ledger service takes a separate path."
+      },
+      {
+        "file": "src/Workspace.jsx",
+        "line": 417,
+        "description": "The old row goes to matched. A synthetic owner edit recorded amount, notes and member_id among its query keys. The observation excluded values and real service logs."
+      },
+      {
+        "file": "src/Workspace.jsx",
+        "line": 419,
+        "description": "An empty result triggers the concurrent-change error."
+      }
+    ],
+    "blockers": [
+      "It is unknown whether the deployed gateway, Supabase logs or log exports retain the unredacted query values."
+    ],
+    "validation_plan": {
+      "local": "Compare the names in the synthetic owner capture with the projected fields to establish the request shape.",
+      "deployment": "The operator should review redaction, access and retention for the records route, including exports. If needed, use one synthetic staging expense with a unique note and check the corresponding stored event for retention. Record only the redaction outcome."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "family-visibility",
+    "title": "A removed member’s open expense editor remained visible on return to the tab",
+    "description": "A member opened their own expense before the owner removed the account. The editor and member overview heading remained visible after a simulated focus event. This was limited to data already in the tab.",
+    "root_cause": "The original load effect does not recheck membership on window focus. Owner removal elsewhere leaves the local user ID unchanged, so the selected entry and ready state remain mounted.",
+    "intended_behavior": "Recheck membership on return to a family tab. Dismiss the editor and household when removal is confirmed.",
+    "trace": [
+      {
+        "file": "src/Dashboard.jsx",
+        "line": 390,
+        "scope": "Ledger",
+        "description": "A signed-in member selects Edit for their own expense.",
+        "kind": "entrypoint"
+      },
+      {
+        "file": "src/Workspace.jsx",
+        "line": 538,
+        "scope": "Workspace.edit",
+        "description": "The chosen row is stored in modal state.",
+        "kind": "propagation"
+      },
+      {
+        "file": "public/setup.sql",
+        "line": 848,
+        "scope": "public.hearth_remove_account",
+        "description": "Owner removal unlinks the member and marks the profile removed. The next statement deletes the authentication account.",
+        "kind": "propagation"
+      },
+      {
+        "file": "src/Workspace.jsx",
+        "line": 271,
+        "scope": "Workspace load effect",
+        "description": "The same session, month and refresh counter leave the loaded family in memory. Focus does not retrigger readFamily.",
+        "kind": "propagation"
+      },
+      {
+        "file": "src/Workspace.jsx",
+        "line": 867,
+        "scope": "Workspace entry modal",
+        "description": "The ready state still renders EntryForm with the previously selected expense.",
+        "kind": "sink"
+      }
+    ],
+    "evidence": [
+      {
+        "file": "src/AccountRemoval.jsx",
+        "line": 20,
+        "description": "The owner confirmation says removal ends family access."
+      },
+      {
+        "file": "src/data.js",
+        "line": 103,
+        "description": "readFamily uses the signed-in user ID and returns null with no matching membership."
+      },
+      {
+        "file": "src/Workspace.jsx",
+        "line": 222,
+        "description": "The client checks the profile before loading the ledger."
+      },
+      {
+        "file": "src/Workspace.jsx",
+        "line": 154,
+        "description": "The workspace is keyed by identity and recovery state. The open tab retained its local identity."
+      },
+      {
+        "file": "src/Workspace.jsx",
+        "line": 846,
+        "description": "The modal uses the local selection."
+      },
+      {
+        "file": "public/setup.sql",
+        "line": 114,
+        "description": "Row-level security controls server reads. The observation establishes no continuing server access."
+      },
+      {
+        "file": "src/TripGuest.jsx",
+        "line": 149,
+        "description": "The separate guest workspace already checks on focus and visibility changes."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "authentication_level",
+        "description": "An ordinary Supabase member had signed in."
+      },
+      {
+        "kind": "data_state",
+        "description": "The member had loaded the family and opened their own expense."
+      },
+      {
+        "kind": "timing_dependency",
+        "description": "The owner removed this member before a tab reload, sign-out or other membership refresh."
+      },
+      {
+        "kind": "user_interaction",
+        "description": "The member returned to the tab."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "A previously authorized member returning to a tab in an isolated synthetic browser session.",
+      "payloads": [
+        "member@example.test",
+        "Member train ticket",
+        "50.40"
+      ],
+      "instructions": [
+        "Accept a test invitation in the local fixture and save a ₹50.40 expense named Member train ticket.",
+        "Open the member’s entry editor.",
+        "Have the test owner remove the fixture member through the account-removal routine.",
+        "Dispatch the window focus event and check the editor and heading after 600 milliseconds."
+      ],
+      "observed_result": "The editor was visible and the heading was My financial overview. No post-removal server read or write was demonstrated."
+    },
+    "remediation": {
+      "strategy": "Recheck the profile on focus and visibility. On confirmed loss of access, clear the household and editor, invalidate pending loads and end the local session. Preserve drafts during temporary lookup failures. Regress with an open member editor and owner removal."
+    },
+    "severity": {
+      "likelihood": {
+        "score": "low",
+        "reason": "Removal must happen while a member has an open tab with data already loaded and no intervening refresh."
+      },
+      "impact": {
+        "score": "low",
+        "reason": "The member could still see their own previously loaded editor and overview heading. No new information or server action was demonstrated."
+      },
+      "overall_severity": "low"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Independent isolated testing reproduced the stale display using the baseline build and synthetic members. The source confirms the missing lifecycle check."
+    }
+  },
+  {
+    "verdict": "rejected",
+    "fingerprint": "recovery-workspace",
+    "title": "Recovery reload skipped the password prompt without demonstrating a privilege bypass",
+    "description": "The baseline requested household data during recovery and showed the financial overview after reload. The synthetic exchange authenticated the existing owner. It showed no access outside that account.",
+    "claimed_root_cause": "The workspace loads on an existing session and the form relies on an in-memory recovery marker. Reload can dismiss that form while keeping the authenticated session.",
+    "trace": [
+      {
+        "file": "src/main.jsx",
+        "line": 48,
+        "scope": "start",
+        "description": "The app receives the callback URL and cleans the browser history.",
+        "kind": "entrypoint"
+      },
+      {
+        "file": "src/project-auth.js",
+        "line": 106,
+        "scope": "finishCallback",
+        "description": "The provider exchanges the code for a session and checks for an error.",
+        "kind": "propagation"
+      },
+      {
+        "file": "src/Workspace.jsx",
+        "line": 109,
+        "scope": "App.exchange",
+        "description": "The callback result sets a recovery marker for the authenticated user.",
+        "kind": "propagation"
+      },
+      {
+        "file": "src/Workspace.jsx",
+        "line": 145,
+        "scope": "App",
+        "description": "The session user and in-memory marker determine recovery mode.",
+        "kind": "propagation"
+      },
+      {
+        "file": "src/Workspace.jsx",
+        "line": 222,
+        "scope": "Workspace.load",
+        "description": "The load effect reads the signed-in user's family profile even during recovery.",
+        "kind": "propagation"
+      },
+      {
+        "file": "src/Workspace.jsx",
+        "line": 228,
+        "scope": "Workspace.load",
+        "description": "The ledger query uses the family ID from that profile.",
+        "kind": "propagation"
+      },
+      {
+        "file": "src/Workspace.jsx",
+        "line": 674,
+        "scope": "Workspace",
+        "description": "The marker selects the recovery form. Without it the normal workspace can render.",
+        "kind": "propagation"
+      },
+      {
+        "file": "src/Workspace.jsx",
+        "line": 696,
+        "scope": "Workspace",
+        "description": "The owner overview renders the heading observed after reload.",
+        "kind": "sink"
+      }
+    ],
+    "evidence": [
+      {
+        "file": "src/data.js",
+        "line": 61,
+        "description": "The SDK uses PKCE and disables automatic session detection from the URL."
+      },
+      {
+        "file": "src/project-auth.js",
+        "line": 97,
+        "description": "The parser rejects invalid callback formats and codes."
+      },
+      {
+        "file": "src/Workspace.jsx",
+        "line": 89,
+        "description": "The initial marker is null."
+      },
+      {
+        "file": "src/Workspace.jsx",
+        "line": 209,
+        "description": "Without a session the synced workspace returns before loading a profile."
+      },
+      {
+        "file": "src/Account.jsx",
+        "line": 164,
+        "description": "The form updates the password before reporting completion."
+      },
+      {
+        "file": "src/data.js",
+        "line": 103,
+        "description": "The profile query uses the signed-in user's ID."
+      },
+      {
+        "file": "public/setup.sql",
+        "line": 82,
+        "description": "Membership is derived from auth.uid()."
+      },
+      {
+        "file": "public/setup.sql",
+        "line": 114,
+        "description": "Row-level security limits authenticated record reads by family and role."
+      },
+      {
+        "file": "README.md",
+        "line": 145,
+        "description": "The temporary-password session belongs to the separate private edition."
+      }
+    ],
+    "reason": "The local provider checked the PKCE verifier and issued a session for the owner who requested recovery. The observations establish a form lifecycle defect. They establish no change of identity, increased privilege or violation of database policies. The private edition's temporary-password flow is separate."
+  }
+]

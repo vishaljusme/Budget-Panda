@@ -1,0 +1,72 @@
+name: budget-panda
+x-api: &api
+  image: budget-panda:3.2.0-rc2
+  build:
+    context: .
+    secrets: [profile]
+  read_only: true
+  tmpfs: ["/tmp:size=64m,mode=1777"]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  init: true
+  networks: [private, egress]
+  volumes:
+    - ./infra/private/config.json:/run/bp/config.json:ro
+    - ./infra/private/secrets.json:/run/bp/secrets.json:ro
+    - files:/var/lib/budget-panda/files
+    - backups:/var/backups/budget-panda
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: panda
+      POSTGRES_PASSWORD_FILE: /run/db/password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    tmpfs: ["/run/db:size=1m,mode=0700"]
+    entrypoint: ["/bin/bash","-ec","chown postgres /run/db && install -o postgres -g postgres -m 0400 /run/secrets/db /run/db/password && exec docker-entrypoint.sh postgres"]
+    secrets: [db]
+    volumes: [database:/var/lib/postgresql/data]
+    networks: [private]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d panda"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    restart: unless-stopped
+  migrate:
+    <<: *api
+    environment: {BP_ADMIN_FILE: /run/secrets/db, BP_SECRETS_FILE: /run/bp/secrets.json}
+    secrets: [db]
+    command: ["node","infra/cli.mjs","migrate"]
+    healthcheck: {disable: true}
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    <<: *api
+    environment: {BP_TRUST_FRONT: "1", BP_SECRETS_FILE: /run/bp/secrets.json}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    restart: unless-stopped
+  edge:
+    image: caddy:2-alpine
+    ports: ["80:80","443:443"]
+    environment:
+      BP_HOST: ${BP_HOST:?Set BP_HOST to your DNS name}
+      BP_UPSTREAM: api:8787
+    volumes: ["./infra/ops/Caddyfile:/etc/caddy/Caddyfile:ro", "certificates:/data","caddyconfig:/config"]
+    depends_on:
+      api: {condition: service_healthy}
+    networks: [egress]
+    restart: unless-stopped
+secrets:
+  db: {file: ./infra/private/db-password}
+  profile: {file: ./infra/private/config.json}
+networks:
+  private: {internal: true}
+  egress: {}
+volumes:
+  files: {}
+  database: {}
+  certificates: {}
+  backups: {}
+  caddyconfig: {}

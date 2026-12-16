@@ -1,0 +1,27 @@
+# Set the site address here, or set BUDGET_PANDA_SITE for the Caddy service.
+{$BUDGET_PANDA_SITE:budget.example.com} {
+    encode zstd gzip
+    header {
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        X-Frame-Options "DENY"
+    }
+    @app not path /assets/bp-scan-*.js
+    header @app Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self' blob:; form-action 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'"
+    @receipt path /assets/bp-scan-*.js
+    header @receipt Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+    @entry path / /index.html /budget-panda.json
+    header @entry Cache-Control "no-store"
+
+    handle /assets/* {
+        root * {$BUDGET_PANDA_ROOT:/srv/budget-panda}/shared
+        @existing file
+        header @existing Cache-Control "public, max-age=31536000, immutable"
+        file_server
+    }
+    handle {
+        root * {$BUDGET_PANDA_ROOT:/srv/budget-panda}/current
+        file_server
+    }
+}

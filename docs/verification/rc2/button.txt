@@ -1,0 +1,1 @@
+Buttons generated for both providers, incorrect runtime URL refused, mobile width passed. No external navigation.

@@ -1,0 +1,9 @@
+{
+ "site":"https://budget.example.org",
+ "mode":"managed",
+ "project":"https://projectref.supabase.co",
+ "publicKey":"sb_publishable_replace_me_at_installation",
+ "auth":{"provider":"supabase","registration":"open","minPassword":12,"phone":"off","mfa":"optional","external":[]},
+ "storage":{"driver":"off"},
+ "display":{"name":"Budget-Panda","theme":"eclipse","language":"en","region":"IN","regions":false,"fiscal":4,"currency":"INR","timezone":"Asia/Kolkata"}
+}

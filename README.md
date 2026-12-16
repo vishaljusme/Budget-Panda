@@ -61,7 +61,7 @@ Browser-only records are accessible to anyone with access to that browser profil
 Clone the repository (private access is required until publication), or extract the source ZIP and open a terminal in the directory containing `package.json`.
 
 ```sh
-git clone https://github.com/layavishalk/Budget-Panda.git
+git clone https://github.com/vishaljusme/Budget-Panda.git
 cd Budget-Panda
 ```
 
@@ -101,8 +101,8 @@ AWS and other managed PostgreSQL targets require live compatibility and infrastr
 ### Deploy from GitHub
 
 <p>
-  <a href="https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Flayavishalk%2FBudget-Panda"><img alt="Deploy to Cloudflare" src="https://img.shields.io/badge/Deploy%20to-Cloudflare-F38020?logo=cloudflare&logoColor=white" /></a>
-  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Flayavishalk%2FBudget-Panda"><img alt="Deploy to Vercel" src="https://vercel.com/button" /></a>
+  <a href="https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fvishaljusme%2FBudget-Panda"><img alt="Deploy to Cloudflare" src="https://img.shields.io/badge/Deploy%20to-Cloudflare-F38020?logo=cloudflare&logoColor=white" /></a>
+  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvishaljusme%2FBudget-Panda"><img alt="Deploy to Vercel" src="https://vercel.com/button" /></a>
 </p>
 
 These are repository import shortcuts, not unattended installers. Public use requires repository publication or appropriate access; provider authorization, backend provisioning, build variables and staging checks are still required. Use a new staging project rather than overwriting an existing service. The [deployment link generator](docs/platform/deploy.html) can also be opened locally from the source tree.
@@ -263,5 +263,5 @@ Open-source publication is planned. A repository-wide open-source license has no
 <div align="center">
   <strong>Budget-Panda</strong><br />
   Personal finance, on your terms.<br />
-  <a href="https://github.com/layavishalk/Budget-Panda">Repository</a> · <a href="https://github.com/layavishalk/Budget-Panda/issues">Issues</a> · <a href="https://github.com/layavishalk/Budget-Panda/releases">Releases</a>
+  <a href="https://github.com/vishaljusme/Budget-Panda">Repository</a> · <a href="https://github.com/vishaljusme/Budget-Panda/issues">Issues</a> · <a href="https://github.com/vishaljusme/Budget-Panda/releases">Releases</a>
 </div>

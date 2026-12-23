@@ -4,8 +4,8 @@
   <p><strong>Your money. Your budget. Your infrastructure.</strong></p>
   <p>A flexible personal, family and group finance management platform — from a private browser workspace to a self-hosted deployment.</p>
   <p>
-    <img alt="Version 3.2.0 RC2" src="https://img.shields.io/badge/version-3.2.0--rc2-blue" />
-    <img alt="Staging release" src="https://img.shields.io/badge/status-release%20candidate-orange" />
+    <img alt="Version 3.3.0 Preview 2" src="https://img.shields.io/badge/version-3.3.0--preview.2-blue" />
+    <img alt="Staging release" src="https://img.shields.io/badge/status-preview-orange" />
     <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" />
     <img alt="Node.js 24" src="https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white" />
     <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-supported-4169E1?logo=postgresql&logoColor=white" />
@@ -13,7 +13,7 @@
   <p><a href="#quick-start">Quick start</a> · <a href="#features">Features</a> · <a href="#deployment">Deployment</a> · <a href="#security-and-privacy">Security</a> · <a href="#documentation">Documentation</a></p>
 </div>
 
-> **Release status:** 3.2.0-rc2 is a staging release candidate, not a production-certified release. Review the [release evidence](docs/platform/Release.md) and validate your target environment before handling real financial data. Open-source publication is planned; licensing is pending.
+> **Release status:** 3.3.0-preview.2 is a staging preview, not a production-certified release. Review the [release evidence](docs/platform/Release.md) and validate your target environment before handling real financial data. The repository is public; repository-wide licensing is pending. See the [planner preview notes](docs/Planner-preview2.md).
 
 ## Why Budget-Panda?
 
@@ -25,13 +25,14 @@ Managing money should not require committing to a single hosting provider or sha
 | --- | --- |
 | Budgeting | Monthly income and expenses, category allocations, recurring budgets, commitment estimates and monthly comparisons |
 | Accounts | Manual bank and wallet balances, card and loan snapshots, payment labels |
+| Money planner (preview) | Payday planning, recurring commitments, safe-to-spend estimates, local transfer projection and what-if scenarios; hosted parity not yet verified |
 | Savings | Savings goals, targets, progress and optional deadlines |
 | Bills | Subscriptions, EMI schedules, upcoming installments and payment tracking |
 | Family | Shared workspaces, individual sign-in, invitations and role-based access with a configured backend |
 | Groups and trips | Equal, exact, percentage, weighted and itemized splits; settlement suggestions; guest invitations and QR links |
 | Expense capture | Quick entries, tags, search, calendar, on-device English receipt recognition and manual entry |
 | Reports | Customizable dashboard, insights, CSV exports and group print/PDF reports |
-| Personalization | 12 themes, system appearance, accent colors, compact spacing and configurable regional preferences |
+| Personalization | 13 themes, system appearance, accent colors, compact spacing and configurable regional preferences |
 | Languages | English, Tamil, Hindi, Spanish and French for supported navigation, summaries and onboarding controls |
 | Currency | Configurable display currency, manual conversion and optional reference FX quotes |
 | Mobile | Responsive web interface and an Android secure launcher |
@@ -58,7 +59,7 @@ Browser-only records are accessible to anyone with access to that browser profil
 - [Git](https://git-scm.com/) or [GitHub Desktop](https://desktop.github.com/) for repository access.
 - A current browser. No database or cloud account is needed for browser-only use.
 
-Clone the repository (private access is required until publication), or extract the source ZIP and open a terminal in the directory containing `package.json`.
+Clone the repository, or extract the source ZIP and open a terminal in the directory containing `package.json`.
 
 ```sh
 git clone https://github.com/vishaljusme/Budget-Panda.git
@@ -105,7 +106,7 @@ AWS and other managed PostgreSQL targets require live compatibility and infrastr
   <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvishaljusme%2FBudget-Panda"><img alt="Deploy to Vercel" src="https://vercel.com/button" /></a>
 </p>
 
-These are repository import shortcuts, not unattended installers. Public use requires repository publication or appropriate access; provider authorization, backend provisioning, build variables and staging checks are still required. Use a new staging project rather than overwriting an existing service. The [deployment link generator](docs/platform/deploy.html) can also be opened locally from the source tree.
+These are repository import shortcuts, not unattended installers. These buttons import the default branch, not necessarily this preview. Provider authorization, backend provisioning, build variables and staging checks are still required. Use a new staging project rather than overwriting an existing service. The [deployment link generator](docs/platform/deploy.html) can also be opened locally from the source tree.
 
 ### Cloud build settings
 
@@ -207,7 +208,7 @@ npm run test:platform
 npm run test:security:browser
 ```
 
-Browser and real PostgreSQL integration tests require additional prerequisites; follow the [release review](docs/platform/Release.md) before running them. The archive includes local verification evidence, but hosted Auth and Storage, live provider settings, external integrations, production load, and physical Android behavior require further testing. No CI passing badge is claimed until a workflow is configured and executed.
+Browser and real PostgreSQL integration tests require additional prerequisites; follow the [release review](docs/platform/Release.md) before running them. The source archive includes local verification evidence, but hosted Auth and Storage, live provider settings, external integrations, production load, and physical Android behavior require further testing. No CI passing badge is claimed until a workflow is configured and executed.
 
 ## Repository structure
 
@@ -239,6 +240,7 @@ Budget-Panda/
 | Authentication and identity | [Authentication](docs/platform/Authentication.md) |
 | Private receipts and storage | [Storage](docs/platform/Storage.md) |
 | Backup, portability and rollback | [Migration](docs/platform/Migration.md) |
+| Planner preview | [Preview 2 notes](docs/Planner-preview2.md) |
 | Upgrade from RC1 | [RC2 upgrade checklist](docs/platform/Upgrade-rc2.md) |
 | Release evidence | [Release review](docs/platform/Release.md) |
 | AWS operating costs | [AWS cost planning](docs/platform/AWS-costs.md) |
@@ -248,7 +250,7 @@ Budget-Panda/
 
 Contributions should preserve existing data compatibility, access controls and deployment flexibility. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-The repository currently uses `Dev` for development and `main` for reviewed releases. Create a feature branch from `Dev`, make focused changes, run relevant tests, and submit a pull request to `Dev`. Promote tested changes to `main` through a separate pull request. Do not assume branch protection is enforced while the repository is private.
+The repository currently uses `Dev` for development and `main` for reviewed releases. Create a feature branch from `Dev`, make focused changes, run relevant tests, and submit a pull request to `Dev`. Promote tested changes to `main` through a separate pull request. Do not assume branch protection is enforced; verify repository rules before promoting changes.
 
 ## Roadmap
 
@@ -256,7 +258,7 @@ Planned priorities (not release commitments): complete hosted and physical-devic
 
 ## License and third-party notices
 
-Open-source publication is planned. A repository-wide open-source license has not yet been selected. No new license grant is implied by this README. Existing notices and third-party terms continue to apply. See [third-party notices](docs/Third-party-notices.txt) and [infrastructure notices](docs/verification/infra-package-notices.txt).
+The repository is public. A repository-wide open-source license has not yet been selected. No new license grant is implied by this README. Existing notices and third-party terms continue to apply. See [third-party notices](docs/Third-party-notices.txt) and [infrastructure notices](docs/verification/infra-package-notices.txt).
 
 ---
 
@@ -265,3 +267,4 @@ Open-source publication is planned. A repository-wide open-source license has no
   Personal finance, on your terms.<br />
   <a href="https://github.com/vishaljusme/Budget-Panda">Repository</a> · <a href="https://github.com/vishaljusme/Budget-Panda/issues">Issues</a> · <a href="https://github.com/vishaljusme/Budget-Panda/releases">Releases</a>
 </div>
+

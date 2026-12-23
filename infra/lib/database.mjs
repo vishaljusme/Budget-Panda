@@ -73,7 +73,7 @@ export async function migrate(c,s,debug=false){
   await run('reset role');
   await run(await sql('sql/007-devices.sql'));
   await run('revoke create on database '+pg.escapeIdentifier(c.database.name)+' from bp_owner');
-  await run('insert into hearth_private.bp_install(version) values(1),(2),(3),(4),(5),(7),(8) on conflict do nothing');
+  await run('insert into hearth_private.bp_install(version) values(1),(2),(3),(4),(5),(7),(8),(9) on conflict do nothing');
   await run('commit');
  }catch(e){await run('rollback').catch(()=>{});throw e}
  finally{await db.end()}

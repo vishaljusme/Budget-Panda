@@ -67,7 +67,7 @@ export async function checkDesign({profile,tab,origin,readMonth,add}) {
     await page.keyboard.press("Escape");
     await button(page,"Go to groups").click();
     await button(page,"Family dashboard").click();
-    await button(page,"Appearance, Eclipse theme").click();
+    await button(page,"Appearance, Glacier theme").click();
     await button(page,"Forest").click();
     await page.reload();
     await button(page,"Appearance, Forest theme").waitFor();

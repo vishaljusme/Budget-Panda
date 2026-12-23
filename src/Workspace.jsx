@@ -1,3 +1,8 @@
+import Glide from "./Glide";
+import {PlannerShortcut, usePayday} from "./PlannerShortcut";
+import {transferLimit} from "./payday.js";
+import {CalendarRange} from "lucide-react";
+const Planner = React.lazy(()=>import("./Planner"));
 import {brand,preferences,allowedTab,translate} from "./platform.js";
 import Preferences,{Reporting} from "./Preferences";
 import {needsFactor,SecondFactor} from "./Identity";
@@ -73,18 +78,20 @@ import { finishCallback, sameConfig } from "./project-auth.js";
 
 const primaryNav = [
   ["Overview", LayoutDashboard,"Home"],
+  ["Money planner",CalendarRange],
   ["Tracker", ArrowLeftRight,"Money"],
   ["Accounts",Landmark],["Budget plan", WalletCards,"Plan"],
   ["Goals",Target],["Upcoming",CalendarClock],["Subscriptions",Repeat2],
   ["Family",UsersRound,"Groups"],["Groups",Plane],
   ["Insights",ChartNoAxesCombined,"Insights"],["Month-end review",ChartColumn]
 ];
-const ownersOnly = new Set(["Groups","Upcoming","Month-end review","Subscriptions","Goals","Accounts"]);
+const ownersOnly = new Set(["Money planner","Groups","Upcoming","Month-end review","Subscriptions","Goals","Accounts"]);
 const secondaryNav = [
   ["Reports & data", Files],
   ["Settings", Settings2],
 ];
 const subtitles = {
+  "Money planner":"See what’s available before payday and explore your next move.",
   Goals:"Set targets and update your progress as you save.",
   Accounts:"Track cash, bank accounts, card balances and loans.",
   Subscriptions:"Schedule subscriptions and monthly loan installments.",
@@ -309,6 +316,7 @@ export function Workspace({
       );
       if (active) {
         if (["groups","trips"].includes(firstView.current) && d.me.role === "master") setTab("Groups");
+        if(firstView.current==="planner" && d.me.role==="master" && allowedTab("Money planner"))setTab("Money planner");
         if(firstView.current==="insights")setTab("Insights");
         firstView.current=null;
         setData(d);
@@ -597,7 +605,27 @@ export function Workspace({
       return result;
     });
   }
-  const sections=[...primaryNav.filter(([t])=>master||!ownersOnly.has(t)),...secondaryNav];
+  async function moveBudget(from,to,paise) {
+    if(!master||data.organizerError||familyAccount||!Number.isSafeInteger(paise)||paise<=0||
+        !data.rows.includes(from)||!data.rows.includes(to)||paise>transferLimit(from,to,data.rows))
+      throw Error("Refresh your budget and choose two current allocations.");
+    await guard(async()=>{
+      let moved;
+      if(device) moved=await request({action:"moveBudget",from:slim(from),to:slim(to),paise});
+      else {
+        const result=await client.rpc("bp_move_budget",{
+          p_from:{...slim(from),amount:Number(from.amount)},p_to:{...slim(to),amount:Number(to.amount)},p_paise:paise
+        });
+        if(result.error?.code==="PGRST202")
+          throw Error("This server needs the planner update (009) before you can move a budget.");
+        moved=unwrap(result);
+      }
+      if(moved!==true)throw Error("The budget changed. Refresh both entries and try again.");
+      refresh();
+      notice("Budget moved");
+    });
+  }
+  const sections=[...primaryNav.filter(([t])=>master||!ownersOnly.has(t)),...secondaryNav].filter(([t])=>allowedTab(t));
   async function loadMonth(m){
     const records=ledgerService?(await request(m)).records:await readRows(client,data.family.id,m);
     const rows=await monthLedger(records,data.series||[],m,stableId);
@@ -651,6 +679,9 @@ export function Workspace({
   const localeId=(config?.url||"local")+"."+(data?.me?.id||device?.id||"new");
   const prefs=preferences(localeId,data?.region),tr=x=>translate(x,prefs.language);
   useEffect(()=>{document.documentElement.lang=prefs.language},[prefs.language]);
+  const canPlan=ready&&master&&!data.organizerError&&allowedTab("Money planner");
+  const payday=usePayday(canPlan&&["Overview","Money planner"].includes(tab)?data:null,prefs.zone,loadMonth);
+  const reviewExpense=(draft,date)=>setModal({kind:"entry",initialKind:"expense",preset:draft,date});
   if (manageMfa&&client) return <SecondFactor client={client} manage end={()=>showMfa(false)} done={()=>location.reload()}/>;
   if (ready && master && allowedTab("Groups") && tab==="Groups") return <React.Suspense fallback={<main className="panel">Opening groups…</main>}><TripFrame local={!!device} controls={<button className="btn" onClick={()=>go("Overview")}>Family dashboard</button>}>
     {data.organizerError ? <section className="panel"><p role="alert">{data.organizerError}</p><button className="btn" onClick={refresh}>Retry</button></section> :
@@ -658,7 +689,7 @@ export function Workspace({
     {toast&&<div className="toast" role="status">{toast}</div>}
   </TripFrame></React.Suspense>;
   return (
-    <div className="frame">
+    <div className="frame" data-access={state==="login"||state==="onboard"?"yes":undefined}>
       {drawer && (
         <button
           className="scrim"
@@ -674,6 +705,7 @@ export function Workspace({
           </span>
         </button>
         <div className="navgroups">
+          <Glide active={tab}/>
 
           {primaryNav.filter(([name])=>allowedTab(name)&&(master || !ownersOnly.has(name))).map(([t,I,group]) => (
           <React.Fragment key={t}>{group&&<div className="navtitle">{group}</div>}
@@ -764,10 +796,10 @@ export function Workspace({
             <House size={15} />
             <span>Workspace</span>
             <ChevronRight size={14} />
-            <b>{tab}</b>
+            <b>{tr(tab)}</b>
           </div>
           <div className="top-tools">
-            {ready&&<><button className="v-find" aria-label="Search workspace" title="Search · Ctrl K" onClick={()=>setSearch(true)}><Search size={17}/><span>Search</span><kbd>⌘ K</kbd></button><PrivacyButton scope={data.me.id}/></>}
+            {ready&&<><button className="v-find" aria-keyshortcuts="Control+k Meta+k" aria-label="Search workspace" title="Search · Ctrl K" onClick={()=>setSearch(true)}><Search size={17}/><span>Search</span><kbd aria-hidden="true"/></button><PrivacyButton scope={data.me.id}/></>}
             <ThemePicker />
             <div className="topfamily">
               <span className="family-mark">
@@ -897,11 +929,17 @@ export function Workspace({
                     {master&&!data.organizerError&&["Accounts","Goals","Subscriptions"].includes(tab)&&<Portfolio key={tab+month} tab={tab} docs={data.docs} rows={myRows} members={data.members} month={month} save={saveOrganizer} go={go} notice={notice}/>}
                     {tab==="Insights"&&<Insights key={month} {...{previous,master,month,go,edit,addOnDay}} rows={myRows} docs={master?data.docs:[]}/>}
                     {tab==="Overview"&&(prefs.unit!=="INR"||prefs.language!=="en"||prefs.numbers!=="auto"||prefs.date==="iso")&&<Reporting p={prefs} rows={myRows} month={month}/>}
+                    {canPlan && tab==="Money planner" &&
+                      <React.Suspense fallback={<p role="status">Opening planner…</p>}>
+                        <Planner key={month+payday.today} {...{data,payday,prefs,month,go,reviewExpense,notice,refresh,setMonth,edit}}
+                          save={saveOrganizer} move={familyAccount?null:moveBudget}/>
+                      </React.Suspense>}
                     {tab === "Overview" && (
                       <Dashboard
                         key={month}
                         docs={master && !data.organizerError ? data.docs : null}
                         addOnDay={addOnDay} storage={data.me.id}
+                        planner={canPlan&&<PlannerShortcut {...{payday,go,month,prefs}}/>}
                         addPlan={()=>setModal({kind:"entry",initialKind:"plan"})}
                         addIncome={()=>setModal({kind:"entry",initialKind:"income"})}
                         openBudgetWatch={category => go("Budget plan", { who:master ? "all" : data.me.id, category })}
@@ -961,7 +999,8 @@ export function Workspace({
         </LedgerGestures.Provider>
         {search&&ready&&<SearchPanel key={month} rows={myRows} members={data.members} sections={sections} close={()=>setSearch(false)} edit={openResult} go={go} month={month} loadMonth={loadMonth}/>}
         {ready && !drawer && !modal && <nav className="bp-dock" aria-label="Quick navigation">
-          {[[ "Overview","Home",LayoutDashboard ],["Tracker","Money",ArrowLeftRight],
+          <Glide active={tab}/>
+          {[[ "Overview","Overview",LayoutDashboard ],["Tracker","Tracker",ArrowLeftRight],
             ["Add","Add",Plus],["Budget plan","Plan",WalletCards],
             master?["Groups","Groups",Plane]:["Family","Family",UsersRound]].map(([section,label,Icon])=>
             section==="Add" ? <button key="Add" type="button" className="dock-add" aria-label="Create entry"

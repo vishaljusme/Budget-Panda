@@ -15,7 +15,7 @@ const { chromium } = require(process.env.BUDGET_PANDA_PLAYWRIGHT || "playwright"
 const root = fileURLToPath(new URL("../", import.meta.url));
 const origin = "https://budget.test";
 const mime = { ".html": "text/html", ".js": "application/javascript", ".css": "text/css", ".woff2": "font/woff2", ".webp": "image/webp", ".svg": "image/svg+xml" };
-const modules = new Set(["platform.js", "browser-ledger.js", "data.js", "project-auth.js", "service-message.js"]);
+const modules = new Set(["platform.js", "payday.js", "finance-core.js", "expense-allocation.js", "browser-ledger.js", "recurrence.js", "organizer-ledger.js", "data.js", "project-auth.js", "service-message.js"]);
 const launch = {executablePath:process.env.BUDGET_PANDA_CHROMIUM || undefined,headless:true};
 const browser = await chromium.launch(launch);
 const requests = [], errors = [];
@@ -305,6 +305,15 @@ try {
       catch {rolledBack=(await b.request("2030-05")).records.length===1;}
       await b.request({action:"deleteRecord",row:current,old:current});
       const empty=(await a.request("2030-05")).records.length===0;
+      const from={...row,kind:"plan",category:"Transfer A",id:crypto.randomUUID(),amount:25};
+      const to={...from,id:crypto.randomUUID(),category:"Transfer B",amount:10};
+      for(const item of [from,to]) await a.request({action:"saveRecord",row:item});
+      const moves=await Promise.allSettled([a,b].map(ledger=>ledger.request({action:"moveBudget",from,to,paise:525})));
+      const after=(await a.request("2030-05")).records;
+      if(moves.filter(r=>r.status==="fulfilled").length!==1||after.length!==2||
+         after.find(r=>r.id===from.id)?.amount!==19.75||after.find(r=>r.id===to.id)?.amount!==15.25)
+        throw Error("Parallel budget moves did not preserve the total.");
+      for(const item of after) await a.request({action:"deleteRecord",row:item,old:item});
       const id="bill:"+crypto.randomUUID();
       await a.request({action:"organizerSave",id,revision:0,body:{kind:"fixture"}});
       let staleDoc=false;
@@ -313,7 +322,7 @@ try {
     } finally {a.close();b.close();}
   });
   assert.deepEqual(checks,{writes:1,rolledBack:true,empty:true,staleDoc:true});
-  console.log("Profile isolation, workspace switching, mobile layout, concurrent writes and import rollback passed.");
+  console.log("Profile isolation, workspace switching, mobile layout, concurrent writes, paired budget transfers and import rollback passed.");
 
   const former = await second.evaluate(async () => {
     const {openBrowserLedger} = await import("/fixtures/browser-ledger.js");

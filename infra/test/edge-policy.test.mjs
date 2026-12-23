@@ -5,6 +5,7 @@ test('gateway capabilities are explicit and financial writes use the intended me
  assert.deepEqual(methods('/rest/v1/members'),['GET','HEAD']);
  assert.deepEqual(methods('/rest/v1/records'),['GET','HEAD','POST','PATCH','DELETE']);
  assert.deepEqual(methods('/rest/v1/rpc/hearth_change_record'),['POST']);
+ assert.deepEqual(methods('/rest/v1/rpc/bp_move_budget'),['POST']);
  assert.deepEqual(methods('/auth/v1/factors/'+crypto.randomUUID()+'/verify'),['POST']);
  assert.equal(methods('/rest/v1/rpc/hearth_unpublished'),null);
  assert.equal(methods('/auth/v1/admin'),null);

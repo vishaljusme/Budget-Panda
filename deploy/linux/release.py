@@ -11,7 +11,7 @@ import sys
 import tempfile
 from html.parser import HTMLParser
 
-PUBLIC = {"_headers", "budget-panda.json", "brand.webp", "brand.png", "index.html", "mark.svg", "orbit.svg", "panda-mark.webp", "budget-panda.webp", "sample.csv", "setup.sql"}
+PUBLIC = {"_headers", "_redirects", "source-index.json", "budget-panda.json", "brand.webp", "brand.png", "index.html", "mark.svg", "orbit.svg", "panda-mark.webp", "budget-panda.webp", "sample.csv", "setup.sql"}
 
 
 class Entry(HTMLParser):

@@ -11,7 +11,7 @@ const auth={
 };
 const tables=new Set(['/members','/families','/hearth_series','/bp_workspace','/bp_receipts']);
 const procedures=new Set([
- 'hearth_add_member','hearth_change_record','hearth_create_family','hearth_edit_member','hearth_guest_by_code',
+ 'bp_move_budget','hearth_add_member','hearth_change_record','hearth_create_family','hearth_edit_member','hearth_guest_by_code',
  'hearth_guest_write_limit','hearth_import','hearth_join_family','hearth_organizer_list','hearth_organizer_mine',
  'hearth_organizer_save','hearth_remove_account','hearth_save_series','bp_set_region','bp_guest_region','bp_devices','bp_close'
 ]);

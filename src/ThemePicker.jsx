@@ -1,8 +1,9 @@
+import {HoldSetting} from "./EntryAction";
 import {brand} from "./platform";
 import React, { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Palette } from "lucide-react";
+import { Check, ChevronDown, Palette, Moon, Sun } from "lucide-react";
 
-const themes = ["Obsidian","Pearl","Emerald","Graphite","Aurora","Eclipse", "Cobalt", "Violet", "Forest", "Midnight", "Ocean", "Copper"];
+const themes = ["Glacier","Obsidian","Pearl","Emerald","Graphite","Aurora","Eclipse", "Cobalt", "Violet", "Forest", "Midnight", "Ocean", "Copper"];
 const key = "hearth.appearance";
 
 export function initializeTheme() {
@@ -16,22 +17,34 @@ export function initializeTheme() {
   } catch {
     // In restricted storage, appearance changes still apply to this page.
   }
-  const theme = saved==="system"?"System":themes.find((name) => name.toLowerCase() === saved) || "Eclipse";
+  const theme = saved==="system"?"System":themes.find((name) => name.toLowerCase() === saved) || "Glacier";
   setPalette(theme);
   return theme;
 }
 
+let paletteTimer;
+function changingPalette() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const root = document.documentElement;
+  root.dataset.paletteChange = "";
+  clearTimeout(paletteTimer);
+  paletteTimer = setTimeout(() => { delete root.dataset.paletteChange; }, 260);
+}
 function setPalette(theme) {
  const id=theme==="System"?(matchMedia("(prefers-color-scheme: dark)").matches?"obsidian":"pearl"):theme.toLowerCase();
+ const current=document.documentElement.dataset.theme;
+ if(current && current!==id) changingPalette();
  document.documentElement.dataset.theme=id;
  const meta=document.querySelector('meta[name="theme-color"]');
  if(meta) meta.content=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
 }
-export default function ThemePicker({inline=false}) {
+export default function ThemePicker({inline=false,shortcut=false}) {
   const [theme, setTheme] = useState(initializeTheme);
   const [density,setDensity]=useState(document.documentElement.dataset.density);
   const [accent,setAccent]=useState(document.documentElement.dataset.accent);
-  function preference(k,v){document.documentElement.dataset[k]=v;try{localStorage.setItem("bp."+k,v)}catch{}
+  function preference(k,v){
+    if(k==="accent") changingPalette();
+    document.documentElement.dataset[k]=v;try{localStorage.setItem("bp."+k,v)}catch{}
     window.dispatchEvent(new CustomEvent("bp-appearance",{detail:{[k]:v}}));}
   useEffect(()=>{
     const m=matchMedia("(prefers-color-scheme: dark)");
@@ -94,6 +107,15 @@ export default function ThemePicker({inline=false}) {
            <option value="roomy">Comfortable</option><option value="compact">Compact</option></select></label>
         </div>
   );
+  const last=useRef({});
+  if(shortcut) {
+    const dark=getComputedStyle(document.documentElement).colorScheme==="dark";
+    const Icon=dark?Sun:Moon;
+    return <button className="btn mp-mode" type="button" aria-label={dark?"Switch to light mode":"Switch to dark mode"} onClick={()=>{
+      last.current[dark?"dark":"light"]=theme;
+      choose(last.current[dark?"light":"dark"]||(dark?"Glacier":"Obsidian"));
+    }}><Icon size={17}/><span>{dark?"Light":"Dark"}</span></button>
+  }
   if(inline)return <section className="panel bp-section bp-look">
     <h2><Palette size={20}/>Appearance</h2>
     <div className="bp-palette-label">Color theme <strong>{theme}</strong></div>
@@ -105,6 +127,7 @@ export default function ThemePicker({inline=false}) {
       </button>)}
     </div>
     {extras}
+    <HoldSetting/>
     <small className="bp-guidance">Appearance changes apply immediately on this device.</small>
   </section>;
   return (

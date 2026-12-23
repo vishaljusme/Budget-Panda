@@ -20,6 +20,9 @@ function EditItem({item,options,month,members,submit,close}){
   e.preventDefault();setError("");setBusy(true);
   try{
    const b={kind:"bp3",name:form.name.trim(),type:form.type,amount:cents(form.amount),updated:today()};
+   if(goal&&Number.isSafeInteger(original?.monthlySaving))b.monthlySaving=original.monthlySaving;
+   if(liability(b.type)&&Number.isSafeInteger(original?.payment)&&Number.isSafeInteger(original?.aprBps))
+     Object.assign(b,{payment:original.payment,aprBps:original.aprBps});
    if(recurring)Object.assign(b,{day:Number(form.day),start:form.start,end:form.end,member:form.member});
    if(goal)Object.assign(b,{target:cents(form.target),end:form.end});
    if(b.type==="Credit card"&&form.limit!=="")b.limit=cents(form.limit);
@@ -48,7 +51,7 @@ function EditItem({item,options,month,members,submit,close}){
 }
 export function GoalProgress({item}){
  const {name,target,amount,end}=item.body,frac=Math.round(100*amount/target);
- return <div className="v-goal"><div><b>{name}</b><span>{amount>=target?<><Check size={15}/> Reached</>:Math.min(99,frac)+"%"}</span></div>
+ return <div className="v-goal"><div><b className="bp-goal-label"><span className="bp-liquid" aria-hidden="true"><i style={{height:Math.min(100,frac)+"%"}}/></span>{name}</b><span>{amount>=target?<><Check size={15}/> Reached</>:Math.min(99,frac)+"%"}</span></div>
   <progress value={Math.min(amount,target)} max={target} aria-label={name+" savings"}/>
   <small>{cash(amount)} of {cash(target)}{end?" · "+monthLabel(end):""}</small></div>;
 }

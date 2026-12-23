@@ -1,6 +1,8 @@
 // Public messages deliberately raised by Budget-Panda. Other service text can
 // contain provider or database details and is never displayed verbatim.
 const appMessages = new Set([
+  "Check the family name, member name and password.",
+  "Sign in to your family.",
   "Check trip participants, amounts and payment details.",
   "Keep the same sharing setting throughout a schedule.",
   "Too many account removals. Try again later.", "Account unavailable.", "Choose a current member as the new family head.",
@@ -80,9 +82,28 @@ const messagesByCode = new Map(Object.entries({
 
 export function serviceMessage(error) {
   if (appMessages.has(error?.message)) return error.message;
-  if (/^Row [1-9]\d{0,3} (requires this family and a stable record ID\.|conflicts with an existing record ID\. No records were imported\.)$/.test(error?.message)) return error.message;
+  if (typeof error?.message === "string" && /^Row [1-9]\d{0,3} (requires this family and a stable record ID\.|conflicts with an existing record ID\. No records were imported\.)$/.test(error?.message)) return error.message;
   if (messagesByCode.has(error?.code)) return messagesByCode.get(error.code);
   if (error?.status === 429) return "Too many requests. Try again later.";
   if (error?.status === 401) return "Sign in again to continue.";
   return "The service could not complete the request. Try again or contact the workspace owner.";
+}
+
+
+// SDKs can both resolve with an error and reject. Map both paths to reviewed
+// UI copy. Keep caller-generated validation errors outside this boundary.
+export async function serviceCall(request) {
+  try {
+    return await request();
+  } catch (error) {
+    throw Error(serviceMessage(error));
+  }
+}
+
+export function hostedMessage(body, status) {
+  return serviceMessage({
+    message: typeof body?.error === "string" ? body.error : undefined,
+    code: typeof body?.code === "string" ? body.code : undefined,
+    status,
+  });
 }

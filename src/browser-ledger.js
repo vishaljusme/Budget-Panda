@@ -1,6 +1,10 @@
 // One household per browser profile and site origin. Transactions commit the
 // current value and the change together, so competing tabs cannot lose edits.
-import { monthEnd, sameRecord, slim, uid } from "./data.js";
+import { monthEnd, sameRecord, slim, stableId, uid } from "./data.js";
+
+import {transferLimit} from "./payday.js";
+import {monthLedger} from "./recurrence.js";
+import {mergeOrganizerRows, organizerRows} from "./organizer-ledger.js";
 
 const dbName = "budget-panda.household";
 const settingsKey = "household";
@@ -143,6 +147,38 @@ export async function openBrowserLedger() {
     if (typeof input === "string") return monthData(input);
     if (input.familyId && input.familyId !== familyId) throw conflict();
     switch (input.action) {
+      case "moveBudget": {
+        const {from,to,paise:n}=input;
+        if(!from||!to||typeof from.date!=="string"||!monthPattern.test(from.date.slice(0,7))||
+            !Number.isSafeInteger(n)||n<=0)throw conflict();
+        const month=from.date.slice(0,7);
+        // The planner displays recurring occurrences and paid organizer entries.
+        // Compute the identical projection outside IndexedDB (Web Crypto is
+        // asynchronous and could deactivate a transaction). Recheck every input
+        // to that projection under a single write transaction before committing.
+        const snapshot=await monthData(month);
+        const monthly=await monthLedger(snapshot.records,snapshot.series,month,stableId);
+        const projected=mergeOrganizerRows(monthly,await organizerRows(snapshot.docs,month,familyId,stableId));
+        const a=projected.find(r=>r.id===from.id),b=projected.find(r=>r.id===to.id);
+        if(!a||!b||!sameRecord(a,from)||!sameRecord(b,to)||n>transferLimit(a,b,projected))throw conflict();
+        return run(["records","series","documents"], "readwrite", async (tx,current)=>{
+          const store=tx.objectStore("records");
+          const [records,series,docs]=await Promise.all([
+            result(store.index("date").getAll(IDBKeyRange.bound(month+"-01",monthEnd(month)))),
+            result(tx.objectStore("series").getAll()),
+            result(tx.objectStore("documents").getAll()),
+          ]);
+          if(JSON.stringify(records)!==JSON.stringify(snapshot.records)||
+             JSON.stringify(series)!==JSON.stringify(snapshot.series)||
+             JSON.stringify(docs)!==JSON.stringify(snapshot.docs))throw conflict();
+          for(const [row,delta] of [[a,-n],[b,n]]) {
+            const next={...row,amount:(Math.round(row.amount*100)+delta)/100};
+            validateRow(next,current.members);
+            await result(store.put(next));
+          }
+          return true;
+        });
+      }
       case "saveRecord":
       case "deleteRecord":
         return run(["records"], "readwrite", async (tx, current) => {

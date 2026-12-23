@@ -46,6 +46,9 @@ try {
   const update = await readFile(new URL('../deploy/upgrade-2.0.2.sql', import.meta.url),'utf8');
   await db.exec(update);
   await db.exec(update);
+  const plannerUpdate=await readFile(new URL('../infra/sql/009-planner.sql',import.meta.url),'utf8');
+  await db.exec(plannerUpdate);
+  await db.exec(plannerUpdate);
   await verifySchemaPermissions(db);
   assert.deepEqual((await sql('select version from hearth_private.schema_info')).rows,[{version:2}]);
   await login(null);
@@ -283,6 +286,44 @@ try {
   await mustDeny(()=>sql('update public.hearth_organizer_docs set revision=4'),/permission denied/);
   assert.deepEqual(await orgList(family),[{id:'trips',revision:2,body:{list:[2]}}]);
   assert.deepEqual(await orgList(family,'trips'),[]);
+  // Separate authorization and atomicity cases, then remove only these synthetic rows.
+  {
+  const source={...row(master,'plan',110.29),category:'Food'};
+  const target={...row(master,'plan',15),category:'Books'};
+  const next={...row(master,'plan',55),category:'Ride',date:'2026-12-01'};
+  const outsider={...row(member,'plan',99),category:'Gym'};
+  const input=[source,target,next,outsider];
+  await importRows(input);
+  const payload=({family_id,...obj})=>JSON.stringify(obj);
+  const move=(a,b,n)=>scalar("select public.bp_move_budget($1,$2,$3)",[payload(a),payload(b),n]);
+  const lookup=r=>scalar("select amount from public.records where id=$1",[r.id]);
+  const payday={kind:'payday-v1',start:'2026-12-23',until:'2027-01-05',balance:12550,booked:-5,savings:12,debt:13,buffer:14};
+  const plannerKey='bp-payday-v1';
+  await mustDeny(()=>orgSave(family,plannerKey,0,{...payday,buffer:-1}),/planner dates and amounts/);
+  await mustDeny(()=>orgSave(family,plannerKey,0,{...payday,until:'2027-05-01'}),/planner dates and amounts/);
+  await mustDeny(()=>orgSave(family,'bad-rate',0,{kind:'bp3',type:'Loan',payment:1,aprBps:10001}),/planner dates and amounts/);
+  assert.equal(await orgSave(family,plannerKey,0,payday),1);
+  await login('member');
+  assert.equal(await move(source,target,20),false);
+  await mustDeny(()=>orgSave(family,plannerKey,1,payday),/Only the master/);
+  assert.equal((await sql("select id from public.hearth_organizer_mine($1) where id=$2",[family,plannerKey])).rows.length,0);
+  await login('other');
+  assert.equal(await move(source,target,20),false);
+  await mustDeny(()=>orgList(family),/Only the master/);
+  await login(null);
+  await mustDeny(()=>move(source,target,20),/permission denied/);
+  await login('master');
+  for(const [a,b,n] of [[source,source,1],[source,outsider,1],[source,next,5],[source,target,0],[source,target,1.5],[source,target,11030],[source,{...target,amount:4},20]]){
+    assert.equal(await move(a,b,n),false);
+  }
+  assert.equal(Number(await lookup(source)),110.29);
+  assert.equal(await move(source,target,2029),true);
+  assert.equal(await move(source,target,2029),false);
+  assert.equal(Number(await lookup(source)),90);
+  assert.equal(Number(await lookup(target)),35.29);
+  for(const r of input)await sql("delete from public.records where id=$1",[r.id]);
+  console.log("Planner migration replay, private plan, validation, owner-only atomic move, cross-family denial and stale replay passed.");
+  }
   const privateAsset={kind:"bp3",name:"Test wallet",type:"Bank",amount:15999};
   assert.equal(await orgSave(family,'test-wallet',0,privateAsset),1);
   assert.deepEqual((await orgList(family)).find(d=>d.id==='test-wallet').body,privateAsset);

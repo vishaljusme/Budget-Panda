@@ -1,4 +1,4 @@
-// The worker contains both the engine and the language pack. It accepts pixel
+// The worker loads the packaged engine and language pack on this origin. It accepts pixel
 // buffers only and is terminated by its owner after a single recognition.
 self.onmessage=async ({data:{buffer,width,height}})=>{
   try{
@@ -6,7 +6,7 @@ self.onmessage=async ({data:{buffer,width,height}})=>{
     const bytes=Uint8Array.from(atob(english),c=>c.charCodeAt(0));
     const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
     const trained=new Uint8Array(await new Response(stream).arrayBuffer());
-    const apiLib=await TesseractCore({print(){},printErr(){},TesseractProgress(){}});
+    const apiLib=await TesseractCore({wasmBinary:Uint8Array.from(atob(wasmData),c=>c.charCodeAt(0)),print(){},printErr(){},TesseractProgress(){}});
     apiLib.FS.writeFile("/eng.traineddata",trained);
     const api=new apiLib.TessBaseAPI();
     if(api.Init("/","eng",1)!==0)throw Error();

@@ -2359,3 +2359,52 @@ a.travel-brand {color:var(--ink);text-decoration:none}
   --signature-surface: radial-gradient(ellipse 72% 135% at 104% 106%, color-mix(in srgb,var(--chart-1) 83%,var(--hero-end)),transparent 95%),linear-gradient(115deg,var(--hero-start),var(--hero-end));
 }
 .swatch-aurora {background:linear-gradient(126deg,#f5f2ff 0 40%,#a680ee 40% 75%,#5a9ddc 75%)}
+
+/* First-run palette. Stored palette and admin settings take precedence. */
+:root[data-theme="glacier"] {
+  color-scheme: light;
+  --bg: #f5f8fc;
+  --white: #ffffff;
+  --ink: #101828;
+  --soft: #526074;
+  --violet: #124eb6;
+  --line: #dce4ef;
+  --softviolet: #e7f1ff;
+  --control: #748297;
+  --focus: #1763d7;
+  --hover: #eff5ff;
+  --muted-surface: #f3f6fb;
+  --primary: #1260ce;
+  --primary-hover: #084eb0;
+  --on-primary: #ffffff;
+  --hero-start: #102956;
+  --hero-middle: #144da9;
+  --hero-end: #1255b6;
+  --hero-ink: #f5faff;
+  --hero-dot: #d2ecff;
+  --track: #e9eff6;
+  --positive: #08704d;
+  --positive-surface: #dcf8eb;
+  --positive-line: #a4dfc6;
+  --warning: #95450f;
+  --warning-surface: #fff2e4;
+  --negative: #b42643;
+  --negative-surface: #fff0f2;
+  --negative-line: #f7bbc7;
+  --danger: #b32642;
+  --blue: #1e519e;
+  --blue-surface: #e5f1ff;
+  --rose: #9d295e;
+  --rose-surface: #fbe6f0;
+  --shadow: #2639520e;
+  --chart-1: #2678f6;
+  --chart-2: #0eaa93;
+  --chart-3: #f9a24d;
+  --chart-4: #9966ec;
+  --chart-5: #50bbdc;
+  --chart-6: #f17a98;
+  --chart-7: #5a7299;
+  --chart-8: #d9c251;
+  --signature-surface: radial-gradient(ellipse 110% 95% at 97% 120%,#2486fa 10%,transparent 90%),linear-gradient(130deg,#142e66 0%,#144ba8 80%);
+}
+.swatch-glacier {background:linear-gradient(125deg,#f5f9ff 0 41%,#2678f6 41% 73%,#69dcc7 73%)}

@@ -1,4 +1,4 @@
-import React,{useEffect,useState,useRef} from "react";
+import React,{useEffect,useLayoutEffect,useState,useRef} from "react";
 import {EyeOff,Eye,Fingerprint} from "lucide-react";
 import {asset} from "./data";
 
@@ -15,7 +15,13 @@ export function PrivacyButton({scope}){
     window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(ok=>{if(alive)setSupport(ok)}).catch(()=>{});
   return ()=>{alive=false}
  },[]);
- useEffect(()=>{if(hidden)dialog.current?.showModal();else dialog.current?.close()},[hidden]);
+ useLayoutEffect(()=>{
+  if(!hidden){dialog.current?.close();return}
+  const root=document.documentElement;
+  root.setAttribute("data-private-screen","");
+  dialog.current?.showModal();
+  return ()=>root.removeAttribute("data-private-screen");
+ },[hidden]);
  async function verify(enroll){
   if(pending)return;
   setWarning("");setPending(true);

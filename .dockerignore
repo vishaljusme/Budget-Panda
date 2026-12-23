@@ -16,6 +16,10 @@
 !infra/sql/*.sql
 !infra/ops/
 !infra/ops/get-services.sh
+!infra/ops/target.mjs
+!infra/ops/web-release.mjs
+!infra/ops/bla-exposure.mjs
+!infra/ops/BLA-LICENSE
 **/node_modules
 **/private
 **/.env*

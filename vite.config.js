@@ -1,3 +1,4 @@
+import {releaseGuard} from "./infra/ops/web-release.mjs";
 import { verifyTarget } from "./infra/ops/target.mjs";
 import {execFileSync} from "node:child_process";
 import {receiptReader} from "./receipt-build.js";
@@ -13,7 +14,7 @@ export default defineConfig(({ mode }) => {
   const cfg = env.BP_CONFIG||env.BP_CONFIG_JSON ? JSON.parse(execFileSync(process.execPath,["infra/public-build.mjs"],{env,encoding:"utf8"})) : {};
   const project = cfg.url || url || key ? publicConfig(cfg.url||url, cfg.key||key) : null;
   const connect = (project?.url || "https:") + (cfg.public?.rates==="frankfurter"?" https://api.frankfurter.dev":"");
-  const discovery = { format:"budget-panda/mobile/1",apiVersion:1,minClient:1,version:"3.2.0-rc.2",
+  const discovery = { format:"budget-panda/mobile/1",apiVersion:1,minClient:1,version:"3.3.0-preview.2",
     mode:cfg.public?.mode||(project?"managed":"browser"),site:cfg.public?.site||null,
     capabilities:["web","device",...(project?["auth","rest","pkce"]:[]),...(cfg.public?.storage && cfg.public.storage.driver!=="off"?["receipts"]:[])],project };
 
@@ -28,9 +29,18 @@ export default defineConfig(({ mode }) => {
     },
     base: "./",
     css: { postcss: { plugins: [] } },
-    build: { chunkSizeWarningLimit: 750 },
+    build: {
+      chunkSizeWarningLimit: 750, copyPublicDir: false, sourcemap: false, minify: "esbuild",
+      rollupOptions: { output: {
+        entryFileNames: "assets/bp-[hash:16].js",
+        chunkFileNames: "assets/bp-[hash:16].js",
+        assetFileNames: info => (info.names || [info.name]).some(n=>n?.endsWith(".css"))
+          ? "assets/bp-[hash:16][extname]" : "assets/[name]-[hash][extname]"
+      } }
+    },
     plugins: [
       receiptReader(),
+      releaseGuard(discovery,cfg.public?.display?.logo,env),
       {name:"mobile-discovery",generateBundle(){this.emitFile({type:"asset",fileName:"budget-panda.json",source:JSON.stringify(discovery)})}},
       {
         name: "document-policy",

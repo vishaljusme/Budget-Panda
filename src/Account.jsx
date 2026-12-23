@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import {saveDoc} from './organizer-store.js';
 import { today, uid, asset, publicConfig, testConfig, unwrap } from "./data";
+import { serviceCall } from "./service-message.js";
 import { sameConfig } from "./project-auth.js";
 export function Setup({ config, onConnect, pinned, onCancel, standalone = false }) {
   const Heading = standalone ? "h1" : "h2";
@@ -168,25 +169,25 @@ export function Login({
     try {
       const redirectTo = location.origin + location.pathname;
       if (recovery) {
-        unwrap(await client.auth.updateUser({ password }));
+        unwrap(await serviceCall(() => client.auth.updateUser({ password })));
         onRecovered();
       } else if (mode === "signup") {
         const d = unwrap(
-          await client.auth.signUp({
+          await serviceCall(() => client.auth.signUp({
             email,
             password,
             options: { emailRedirectTo: redirectTo },
-          }),
+          })),
         );
         if (!d.session)
           setMsg("Open the confirmation email in this browser, then sign in.");
       } else if (mode === "reset") {
-        unwrap(await client.auth.resetPasswordForEmail(email, { redirectTo }));
+        unwrap(await serviceCall(() => client.auth.resetPasswordForEmail(email, { redirectTo })));
         setMsg(
           "If an account exists, a recovery link will arrive by email. Open it in this browser.",
         );
       } else {
-        unwrap(await client.auth.signInWithPassword({ email, password }));
+        unwrap(await serviceCall(() => client.auth.signInWithPassword({ email, password })));
       }
     } catch (e) {
       setError(e.message);
@@ -223,11 +224,6 @@ export function Login({
             : mode === "signup"
               ? "Create or join your family after signing up."
               : "Sign in to your family workspace."}
-        </p>
-        {!recovery && <a className="btn" href="?workspace=device">Use this browser</a>}
-        {!recovery && brand.guests!==false && <a className="btn" href="?workspace=cloud&area=guest">Group guest sign-in</a>}
-        <p className="fieldnote">
-          {profile.mode==="postgres"?"Workspace":"Supabase project"} · {new URL(projectUrl).host}
         </p>
         {callbackMessage && (
           <div role="alert" className="feedback bad">
@@ -280,7 +276,7 @@ export function Login({
               {msg}
             </div>
           )}
-          <button className="btn purple wide" disabled={busy}>
+          <button className="btn purple wide" aria-busy={busy} disabled={busy}>
             {busy
               ? "Please wait…"
               : recovery
@@ -305,6 +301,13 @@ export function Login({
             )}
           </div>
         )}
+        <div className="bp-access-paths">
+        {!recovery && <a className="btn" href="?workspace=device">Use this browser</a>}
+        {!recovery && brand.guests!==false && <a className="btn" href="?workspace=cloud&area=guest">Group guest sign-in</a>}
+        <p className="fieldnote bp-project-name">
+          {profile.mode==="postgres"?"Workspace":"Supabase project"} · {new URL(projectUrl).host}
+        </p>
+        </div>
         {recovery
           ? <button className="textlink configlink" disabled={busy} onClick={onCancelRecovery}>Cancel and sign out</button>
           : <button className="textlink configlink" onClick={onSettings}>

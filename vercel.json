@@ -3,6 +3,10 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "rewrites": [
+    {"source":"/assets/index.js.map","destination":"/source-index.json"},
+    {"source":"/assets/bp-:id([a-zA-Z0-9_-]{16}).js.map","destination":"/source-index.json"}
+  ],
   "headers": [
     {
       "source": "/(.*)",

@@ -1,6 +1,6 @@
 {
   "name": "budget-panda",
-  "version": "3.2.0-rc.2",
+  "version": "3.3.0-preview.2",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,11 +9,14 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "audit:release": "node infra/ops/public-check.mjs",
+    "audit:maps": "node infra/ops/map-requests.mjs",
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
+    "test:planner": "node tests/planner-browser.mjs",
     "test:db": "node tests/db-access.mjs",
     "test:security": "npm test && npm run test:db && node tests/index-plan.mjs",
-    "test:security:browser": "npm run build && node tests/browser-storage.mjs && node tests/theme-browser.mjs",
+    "test:security:browser": "npm run build && node tests/browser-storage.mjs && node tests/theme-browser.mjs && node tests/motion-browser.mjs && node tests/privacy-browser.mjs dist && node tests/entry-integrity-browser.mjs dist && node tests/planner-transfer-browser.mjs",
     "test:platform": "npm --prefix infra test",
     "test:postgres": "node infra/test/standalone.mjs",
     "deploy:buttons": "node infra/buttons.mjs"

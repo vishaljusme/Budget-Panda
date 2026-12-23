@@ -4,7 +4,7 @@ Budget-Panda 2.0.2 · 13 December 2026
 
 **Ready for staging.** The tests used synthetic data on isolated systems. A low-severity stale display issue was corrected and verified. The prior app sent financial fields as URL filters during direct edits. The replacement keeps comparisons in the POST body. The deployment owner needs to verify historical log retention. An authenticated password-recovery display defect was also corrected. The exercise did not establish a privilege increase.
 
-[Full report](Audit-2.0.2.pdf) · [Review evidence](assurance/REPORT.md) · [Coverage matrix](assurance/coverage.csv) · [Migration](Upgrade.md)
+[Full report](Audit-2.0.2.pdf) · [Review evidence](assurance/REPORT.md) · [Coverage matrix](assurance/coverage.csv) · [Migration](../Upgrade.md)
 
 ## Deployment checklist
 

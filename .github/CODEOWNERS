@@ -1,0 +1,8 @@
+# Owner currently maintains all paths; do not require self-approval.
+* @vishaljusme
+/.github/ @vishaljusme
+/infra/ @vishaljusme
+/public/setup.sql @vishaljusme
+/src/project-auth.js @vishaljusme
+/src/browser-ledger.js @vishaljusme
+/android/ @vishaljusme

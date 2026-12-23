@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest an improvement.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and intended outcome
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Proposed behavior, affected profiles and privacy considerations
+    validations:
+      required: true

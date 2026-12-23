@@ -208,7 +208,7 @@ npm run test:platform
 npm run test:security:browser
 ```
 
-Browser and real PostgreSQL integration tests require additional prerequisites; follow the [release review](docs/platform/Release.md) before running them. The source archive includes local verification evidence, but hosted Auth and Storage, live provider settings, external integrations, production load, and physical Android behavior require further testing. No CI passing badge is claimed until a workflow is configured and executed.
+Browser and real PostgreSQL integration tests require additional prerequisites; follow the [release review](docs/platform/Release.md) before running them. The source archive includes local verification evidence, but hosted Auth and Storage, live provider settings, external integrations, production load, and physical Android behavior require further testing. The proposed CI and Security workflows require successful GitHub runs and required-check enforcement before promotion. See [repository hardening](docs/Repository-hardening.md).
 
 ## Repository structure
 
@@ -242,6 +242,10 @@ Budget-Panda/
 | Backup, portability and rollback | [Migration](docs/platform/Migration.md) |
 | Planner preview | [Preview 2 notes](docs/Planner-preview2.md) |
 | Upgrade from RC1 | [RC2 upgrade checklist](docs/platform/Upgrade-rc2.md) |
+| Changelog | [Version history](CHANGELOG.md) |
+| Roadmap | [Pending work](ROADMAP.md) |
+| Data handling | [Privacy](PRIVACY.md) |
+| Support | [Support guide](SUPPORT.md) |
 | Release evidence | [Release review](docs/platform/Release.md) |
 | AWS operating costs | [AWS cost planning](docs/platform/AWS-costs.md) |
 | Security testing | [High-Spec testing](docs/High-Spec-testing.md) |

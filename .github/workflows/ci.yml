@@ -1,0 +1,55 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main, Dev, 'dev/**', 'chore/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  unit-sql-platform:
+    name: Unit, SQL and platform
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm --prefix infra ci --no-audit --no-fund
+      - run: npm run test:security
+      - run: npm run test:platform
+      - run: node infra/test/hosted-sql.mjs
+  browser-release:
+    name: Browser, accessibility and release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      BP_EXPECT_MODE: browser
+      BP_ALL_PALETTES: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm --prefix infra ci --no-audit --no-fund
+      - name: Install isolated test tools
+        run: |
+          npm ci --prefix tools/ci --ignore-scripts --no-audit --no-fund
+          "$GITHUB_WORKSPACE/tools/ci/node_modules/.bin/playwright" install --with-deps chromium
+          echo "BUDGET_PANDA_PLAYWRIGHT=$GITHUB_WORKSPACE/tools/ci/node_modules/playwright" >> "$GITHUB_ENV"
+          echo "BUDGET_PANDA_AXE=$GITHUB_WORKSPACE/tools/ci/node_modules/axe-core/axe.min.js" >> "$GITHUB_ENV"
+      - run: npm run test:security:browser
+      - run: npm run test:planner
+      - run: npm run audit:release -- dist
+      - name: Check public documentation links
+        run: node tools/check-doc-links.mjs

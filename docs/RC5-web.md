@@ -78,7 +78,7 @@ The first local integrity check caught an incorrect hash caused by computing it 
 - BLA completed on 42 JavaScript and CSS files per build with zero findings and zero skipped files across browser, managed, self-hosted and PostgreSQL configurations. Isolated Chromium accepted the originals and blocked a modified startup script in all four configurations. Self-hosted and PostgreSQL checks here used sample settings without live provider connections.
 - Browser and managed rebuilds matched byte for byte across 55 and 54 files respectively. A local Caddy drill switched from RC4 to RC5, rolled back and promoted RC5 again while retaining a synthetic expense. It also checked receipt reading, guest behavior, headers and incomplete activation rejection.
 
-See [test evidence](verification/rc5/test-results.txt) and [browser build checksums](verification/rc5/web-dist.sha256). Run `sha256sum -c docs/verification/rc5/web-dist.sha256` before rebuilding the supplied browser output.
+See [test evidence](verification/public/historical-evidence.md) and [browser build checksums](verification/rc5/web-dist.sha256). Run `sha256sum -c docs/verification/rc5/web-dist.sha256` before rebuilding the supplied browser output.
 
 The following review applies the project's nine controls and its [High-Spec](High-Spec-testing.md) and [OWASP](https://github.com/Alexanderdunlop/OWASP-AI-Security-Prompts) references to the changed web flows. It is a focused regression review. The prior [platform review](platform/Release.md) records the earlier standalone, mobile and infrastructure results separately.
 

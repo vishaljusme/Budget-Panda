@@ -1,0 +1,24 @@
+name: Bug report
+description: Report a reproducible application problem using synthetic data.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Never include real financial data, session links, credentials or security findings. Use SECURITY.md for vulnerabilities.
+  - type: input
+    id: version
+    attributes:
+      label: Release version and deployment profile
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps, expected outcome and actual outcome
+      description: Reproduce with a disposable synthetic workspace.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, OS or Android version (no private identifiers)

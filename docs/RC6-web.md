@@ -13,7 +13,7 @@ The release updates the web client and its tests. It keeps the same API version,
 | Client request caching | Project requests inherited the browser's cache setting. | Set no-store for project requests. Keep origin checks, redirect rejection, no referrer and omitted ambient credentials. Immutable public assets keep their cache policy. |
 | Private printing | The workspace still participated in print layout behind the privacy dialog. | Exclude the page body while the shield is active. Chromium checks two hide and reveal cycles, including Escape. The shield is visual privacy for the active tab. Sign out before handing over a device. |
 
-The new acceptance tests were run first on a verified copy of RC5. Ten of eleven new unit cases and the browser print case failed. All twelve passed on RC6. Three more session and navigation tests and two standalone configuration tests passed. These are observations about local controls. No unauthorized access was demonstrated. See the [test record](verification/rc6/test-results.txt) and [browser build checksums](verification/rc6/web-dist.sha256).
+The new acceptance tests were run first on a verified copy of RC5. Ten of eleven new unit cases and the browser print case failed. All twelve passed on RC6. Three more session and navigation tests and two standalone configuration tests passed. These are observations about local controls. No unauthorized access was demonstrated. See the [test record](verification/public/historical-evidence.md) and [browser build checksums](verification/rc6/web-dist.sha256).
 
 ## Reproduce the checks
 

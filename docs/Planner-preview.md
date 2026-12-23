@@ -52,7 +52,7 @@ node infra/ops/public-check.mjs ../managed-staging
 
 ## Verification
 
-[Local test output](verification/planner/test-results.txt) · [Browser checksums](verification/planner/web-dist.sha256) · [Managed checksums](verification/planner/managed.sha256) · [Sample checksum](verification/planner/sample.sha256)
+[Local test output](verification/public/historical-evidence.md) · [Browser checksums](verification/planner/web-dist.sha256) · [Managed checksums](verification/planner/managed.sha256) · [Sample checksum](verification/planner/sample.sha256)
 
 All test records were synthetic. The project regression checklist, High-Spec mapping and OWASP control review informed the tests. This review covers local engineering checks. It does not confer production approval.
 

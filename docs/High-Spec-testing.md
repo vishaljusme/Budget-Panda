@@ -10,7 +10,7 @@ Read the [planner release notes](Planner-preview.md) for test scope, reproductio
 
 ## 3.2.0-rc.6
 
-The [RC6 test record](verification/rc6/test-results.txt) includes the pre-repair assessment, test output and remaining provider checks. Web coverage includes account recovery, callback cleanup, guest access and privacy while printing. API coverage includes role decisions, request policy, server error handling and session changes. Source and release coverage includes dependency review, integrity checks, reproducible web artifacts and offline rollback. Business workflows include household edits, recurrence, file handling and group splits.
+The [RC6 test record](verification/public/historical-evidence.md) includes the pre-repair assessment, test output and remaining provider checks. Web coverage includes account recovery, callback cleanup, guest access and privacy while printing. API coverage includes role decisions, request policy, server error handling and session changes. Source and release coverage includes dependency review, integrity checks, reproducible web artifacts and offline rollback. Business workflows include household edits, recurrence, file handling and group splits.
 
 This run follows the project mapping and pinned High-Spec reference below. The upstream checklist was not independently refreshed. No third-party penetration testing or certification is represented. See [RC5](RC5-web.md) for the previous release.
 

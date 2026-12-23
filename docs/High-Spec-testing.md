@@ -1,4 +1,20 @@
-# High-Spec regression testing · 3.2.0-rc2
+# High-Spec regression testing
+
+## 3.3.0-preview.2
+
+See [the device transfer consistency review](Planner-preview2.md) and fresh evidence in `verification/preview2/`. Applicable High-Spec and OWASP business logic/input handling, concurrent write/integrity, local profile isolation, API/tenant fixture, and release packaging controls were reviewed without changing the hosted SQL contract. The new browser fixture is part of `test:security:browser`. Local engineering results do not establish target authorization, provider policy, or independent security certification.
+
+## 3.3.0-preview.1
+
+Read the [planner release notes](Planner-preview.md) for test scope, reproduction steps, deployment gates and rollback. The existing project mapping was used for this preview. Coverage adds a household owner transfer, competing browser writes, rejected stale snapshots, recalculation across a year boundary, goal and debt projections, mobile layouts and accessibility. Live providers still require separate checks. This is an engineering regression review. It carries no independent security certification.
+
+## 3.2.0-rc.6
+
+The [RC6 test record](verification/rc6/test-results.txt) includes the pre-repair assessment, test output and remaining provider checks. Web coverage includes account recovery, callback cleanup, guest access and privacy while printing. API coverage includes role decisions, request policy, server error handling and session changes. Source and release coverage includes dependency review, integrity checks, reproducible web artifacts and offline rollback. Business workflows include household edits, recurrence, file handling and group splits.
+
+This run follows the project mapping and pinned High-Spec reference below. The upstream checklist was not independently refreshed. No third-party penetration testing or certification is represented. See [RC5](RC5-web.md) for the previous release.
+
+## 3.2.0-rc2
 
 See the [RC2 review](platform/Release.md) for scope, retests and the nine release controls. The original 3.0.0 coverage notes appear below for traceability.
 

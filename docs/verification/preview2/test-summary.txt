@@ -1,0 +1,17 @@
+Budget-Panda 3.3.0-preview.2 fresh engineering evidence, 23 Dec 2026
+Node 24.24.0; npm 11.21.3; Playwright 1.57.0; Chromium 156.0.8078.79; axe-core 4.14.1.
+Baseline: npm ci --offline and infra ci successful; 129 core and 26 platform tests passed.
+Regression before fix: recurring expense denial false; paid bill denial false; recurring allowance rejected; expected total not preserved for requested legal movement.
+Final: all 5 targeted assertions pass incl deterministic concurrent mutation rejection.
+npm run test:security: exit 0 (129/129 plus SQL permission and index-plan fixture).
+npm run test:platform: exit 0 (26/26).
+node infra/test/hosted-sql.mjs: exit 0.
+npm run test:security:browser: exit 0; 124 states, 80 automated accessibility scans, 0 failures; 14 appearance options and security/finance scenarios.
+BP_ALL_PALETTES=1 npm run test:planner: exit 0; 12 widths, 14 desktop theme scans plus 3 base scans.
+Managed build using isolated synthetic project values: exit 0; release guard, glacier, motion, privacy and entry-integrity tests exit 0. No deployment, no live identities.
+RC6 browser manifest: 55/55 entries matched. Offline and actual local Caddy Linux upgrade/rollback: exit 0; retained synthetic expense.
+Offline sample rebuilt byte-identically to preview 1, sample browser test exit 0.
+Browser release guard: 58 files, 45 JS/CSS scanned, 2 integrity tags, no findings/skipped files. Second build compared byte-for-byte, no differences.
+Managed release guard (fixture): 57 files, 45 JS/CSS scanned, 2 integrity tags, no findings/skipped files.
+npm audit and npm --prefix infra audit: exit 0, zero known advisories at this run.
+No live tenant/production authentication, actual reset expiry, CORS, rate limits, logs/alerts, cloud traffic reversal, independent backup restore or real Android device sign-off. Read deployment-checks.md.

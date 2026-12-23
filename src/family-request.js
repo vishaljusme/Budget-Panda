@@ -1,16 +1,18 @@
-import {withTabSession} from "./family-auth.js";
+import {expireTabSession,withTabSession} from "./family-auth.js";
+import {hostedMessage,serviceCall} from "./service-message.js";
+
 export async function familyRequest(input, accountId) {
-  input = withTabSession(typeof input === "string" ? {action:"month",month:input} : input);
-  const read = typeof input === "string";
-  const response = await fetch("/api/family" + (read ? "?month=" + encodeURIComponent(input) : ""), {
-    method: read ? "GET" : "POST",
-    headers: {Accept:"application/json", "X-Hearth-Account":accountId, ...(read ? {} : {"Content-Type":"application/json"})},
-    credentials: "same-origin", cache: "no-store", redirect: "error",
-    ...(read ? {} : {body: JSON.stringify(input)}),
-  });
+  // Month reads also use POST. Keep the tab session out of URLs and logs.
+  const payload = withTabSession(typeof input === "string" ? {action:"month",month:input} : input);
+  const response = await serviceCall(() => fetch("/api/family", {
+    method: "POST",
+    headers: {Accept:"application/json", "X-Hearth-Account":accountId, "Content-Type":"application/json"},
+    credentials: "same-origin", cache: "no-store", redirect: "error", referrerPolicy:"no-referrer",
+    body: JSON.stringify(payload),
+  }));
   const data = await response.json().catch(() => null);
-  if (response.status === 401 || response.status === 428)
+  if (response.status === 428 || (response.status === 401 && expireTabSession(payload.tabSession)))
     window.dispatchEvent(new Event("hearth-family-expired"));
-  if (!response.ok || !data) throw Error(data?.error || "The family service is unavailable. Please retry.");
+  if (!response.ok || !data) throw Error(hostedMessage(data,response.status));
   return data;
 }

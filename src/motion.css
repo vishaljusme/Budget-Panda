@@ -1,0 +1,112 @@
+/* Shared motion. Theme and accent tokens supply color, never timing or geometry. */
+@media(prefers-reduced-motion:no-preference){
+ .bp-boot i:after,.btn[aria-busy=true]:after{animation:bp-wait 1.25s ease-in-out infinite}
+ .frame .theme-popover,.frame .monthpop,.month-popover,.bp-header nav.is-open{transform-origin:90% 0;animation:bp-grow .24s cubic-bezier(.2,.75,.22,1)}
+ .frame .v-find{transition:background .15s,padding .25s}
+ .v-search input {transform-origin:0 50%;animation:bp-open .36s cubic-bezier(.22,.72,.16,1)}
+ .bp-show-switch span{transition:transform .29s cubic-bezier(.25,.74,.17,1.24)}
+ .bp-show-switch:active span{scale:1.38 .83}
+ .bp-show-switch:before{transition:background .22s}
+ .bp-welcome .bp-cta,.bp-welcome .bp-sign {transition:translate .18s ease-out,transform .2s,box-shadow .2s}
+ .bp-actions .bp-cta:hover svg {translate:3px 0}
+ .bp-actions .bp-cta svg {transition:translate .28s}
+ .bp-verify[data-phase=checking] .bp-half{animation:bp-tension .68s ease-in-out infinite alternate}
+ .bp-verify[data-phase=error] .bp-half{animation:bp-split .38s ease-out}
+ .bp-verify .bp-half:last-child{--direction:-1}
+ .bp-verify[data-phase=error] .bp-seam{animation:bp-grow .3s ease-out}
+ .bp-verified {animation:bp-done 1.55s both}
+ .bp-verified span:after {animation:bp-fold .42s cubic-bezier(.22,.7,.14,1.2)}
+ .bp-verified span:before{animation:bp-fold-left .42s cubic-bezier(.22,.7,.14,1.2)}
+ .bp-meter [data-lit=true]{animation:bp-meter .27s ease-out both;animation-delay:calc(var(--index)*9ms);transform-origin:bottom}
+ .bp-graph path[fill="none"],.flow-curve path[fill="none"]{animation:bp-trace .75s ease-out both}
+ .bp-graph path[fill^="url"],.flow-curve path[fill^="url"]{animation:bp-fill .8s ease-out both}
+ .frame .v-slot {animation:bp-fill .3s ease-out backwards}
+ .frame .v-slot:nth-child(2){animation-delay:.06s}
+ :is(.seg,.activity-filters) button:is(.selected,.active,[aria-pressed=true]){position:relative;isolation:isolate}
+ :is(.seg,.activity-filters) button:is(.selected,.active,[aria-pressed=true])::before{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;z-index:-1;pointer-events:none}
+}
+@keyframes bp-tension{to{translate:calc(3px * var(--direction,1)) 0;scale:.975 1.03}}
+@keyframes bp-split{35%{translate:calc(-5px * var(--direction,1)) 0}}
+@keyframes bp-wait{0%{transform:translateX(-110%)}100%{transform:translateX(230%)}}
+@keyframes bp-grow{from{opacity:.2;transform:scale(.91) translateY(-4px)}}
+@keyframes bp-open{from{clip-path:inset(0 74% 0 0 round 10px)}to{clip-path:inset(0 round 10px)}}
+@keyframes bp-done{0%{opacity:0;translate:-50% -9px}15%,85%{opacity:1;translate:-50% 0}100%{opacity:0;translate:-50% -5px}}
+@keyframes bp-fold{from{transform:translate(-2px,0) rotate(0)}}
+@keyframes bp-fold-left{from{transform:translate(-2px,0) rotate(-180deg);width:15px}}
+@keyframes bp-meter{from{opacity:.65;scale:1 .47}}
+@keyframes bp-fill{from{opacity:0}}
+@keyframes bp-trace{from{stroke-dasharray:1100;stroke-dashoffset:1100}to{stroke-dasharray:1100;stroke-dashoffset:0}}
+
+/* One moving selection shared by the preview, sidebar and mobile navigation. */
+.bp-glide{display:none}
+:root[data-theme] :is(.navgroups,.bp-stabs) {position:relative;isolation:isolate}
+:root[data-theme] .bp-dock{isolation:isolate}
+:root[data-theme] :is(.bp-dock,.navgroups,.bp-stabs)>.bp-glide:not([hidden]){
+  pointer-events:none;display:block;position:absolute;left:0;top:0;z-index:-1;transform-origin:0 0;
+  border-radius:13px;background:linear-gradient(172deg,var(--primary) 0%,color-mix(in srgb,var(--primary) 90%,var(--primary-hover)) 48%,var(--primary-hover) 100%);
+  border:1px solid color-mix(in srgb,var(--on-primary) 30%,var(--primary));
+  box-shadow:inset 0 2px 4px #ffffff4f,inset 0 -2px 5px #09183918,0 2px 4px #081b3414,0 5px 16px -5px color-mix(in srgb,var(--primary) 43%,transparent);
+  overflow:hidden
+}
+:root[data-theme] .bp-glide:after{content:"";position:absolute;pointer-events:none;inset:0;background:linear-gradient(116deg,transparent 16%,#ffffff14 50%,transparent 76%);transform:translateX(-100%)}
+:root[data-theme] .frame .sidebar .navgroups .navitem.selected,
+:root[data-theme] .bp-welcome .bp-side .bp-stabs button[aria-pressed=true],
+:root[data-theme] .frame .bp-dock button[aria-current] {
+  background:transparent;border-color:transparent;color:var(--on-primary);box-shadow:none;transform:none
+}
+:root[data-theme] .frame .sidebar .navgroups .navitem.selected:before{display:none}
+:root[data-theme] .frame .sidebar .navitem.selected svg{color:inherit}
+:root[data-theme] :is(.navgroups,.bp-stabs,.bp-dock)>.bp-glide[hidden]{display:none}
+:root[data-theme] .bp-welcome .bp-stabs button {border-radius:13px}
+:root[data-theme] :is(.bp-stabs,.bp-dock,.navgroups) button svg {flex:none}
+:root[data-theme] .frame .bp-dock {
+  inset:auto max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  max-width:500px;margin-inline:auto;padding:6px;border:1px solid color-mix(in srgb,var(--white) 75%,var(--line));border-radius:24px;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--white) 96%,transparent),color-mix(in srgb,var(--white) 68%,var(--softviolet)));backdrop-filter:blur(20px) saturate(1.36);
+  box-shadow:inset 0 0 0 1px var(--line),0 8px 28px -6px color-mix(in srgb,var(--ink) 16%,transparent),0 2px 4px #06112911
+}
+:root[data-theme] .frame .bp-dock .bp-glide{border-radius:18px}
+:root[data-theme] .frame .bp-dock button {font-size:11px;border-radius:18px;font-weight:620;letter-spacing:-.01em}
+:root[data-theme] .frame .bp-dock .dock-add {color:var(--violet);background:linear-gradient(var(--white),var(--softviolet));border:1px solid var(--white);box-shadow:0 3px 8px color-mix(in srgb,var(--primary) 21%,transparent),inset 0 0 0 1px var(--line);width:44px;min-height:44px;border-radius:16px}
+:root[data-theme] .frame .bp-dock .dock-add svg{stroke-width:2.5}
+:root[data-theme] .frame:has(.bp-dock) .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+@media(max-width:850px){
+  :root[data-theme] .bp-side .bp-stabs{border-radius:19px;padding:5px;gap:2px;background:var(--preview-tabs,#ffffff06);border:1px solid var(--preview-line,#ffffff16);box-shadow:0 1px 4px #14447f17}
+}
+@media(max-width:380px){:root[data-theme] .bp-side .bp-stabs button{font-size:10px;gap:4px;padding-inline:1px}}
+@media(max-width:760px) and (min-height:480px){
+ :root[data-theme] .frame:has(.bp-dock) .content>main {padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:no-preference){
+ :root[data-theme] :is(.bp-stabs,.bp-dock,.navgroups) button svg {transition:transform .28s cubic-bezier(.2,.85,.2,1.35)}
+ :root[data-theme] :is(.bp-dock,.navgroups,.bp-stabs) button:active svg {transform:scale(.9)}
+ :root[data-theme] :is(.bp-stabs,.bp-dock,.navgroups) button:is([aria-current],[aria-pressed=true]) svg {animation:bp-lift .41s cubic-bezier(.33,.76,.23,1.25)}
+ :root[data-theme] :is(.bp-stabs,.bp-dock,.navgroups) button {transition:background-color .15s,color .18s,transform .16s var(--ease-settle)}
+ .bp-liquid i{animation:bp-pour .62s ease-out}
+ .bp-liquid i:before{animation:bp-wave 1.3s ease-out}
+ @media(hover:hover) and (pointer:fine){
+   :root[data-theme] :is(.bp-dock,.navgroups,.bp-stabs) button:hover svg{transform:translateY(-2px) scale(1.085)}
+   :root[data-theme] :is(.bp-stabs,.bp-dock,.navgroups):has(>button:is([aria-current],[aria-pressed=true]):hover) .bp-glide:after{animation:bp-sheen .68s ease-out}
+   :root[data-theme] :is(.summary-grid>section,.bp-sbox,.bp-workspaces a,.bp-section .btn,.metric-icon){transition:translate .27s ease,box-shadow .27s ease,border-color .27s}
+   :root[data-theme] .frame .summary-grid>section:hover,:root[data-theme] .bp-welcome .bp-sbox:hover{translate:0 -3px;border-color:color-mix(in srgb,var(--primary) 25%,var(--line));box-shadow:0 10px 32px -12px color-mix(in srgb,var(--primary) 22%,transparent),0 2px 6px #0713260c}
+   :root[data-theme] .frame .summary-grid>section:hover .metric-icon{translate:0 -2px}
+ }
+}
+@keyframes bp-lift{0%{translate:0 2px;scale:.88}55%{translate:0 -2px;scale:1.06}100%{translate:none;scale:1}}
+@keyframes bp-sheen{to{transform:translateX(110%)}}
+@keyframes bp-wave{0%{rotate:25deg}50%{rotate:-10deg}80%{rotate:5deg}100%{rotate:0deg}}
+@keyframes bp-pour{from{scale:1 0}}
+@media(forced-colors:active){
+ :root[data-theme] :is(.bp-dock,.navgroups,.bp-stabs) button:is([aria-current],[aria-pressed=true]){outline:2px solid Highlight;outline-offset:-3px}
+}
+@media(prefers-reduced-motion:reduce){.bp-liquid i,.btn.bp-hold:before{transition:none}}
+
+/* Interpolate surfaces only during a palette change. Layout, hit targets and
+   financial numbers never depend on completion of a transition. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-palette-change] :is(body,.frame,.sidebar,.topbar,.panel,.metric-card,
+      .bp-section,.bp-dock,.connection,.theme-picker,.theme-popover,.theme-option,
+      .bp-region :is(input,select),.bp-swatch,.navtitle,.pageheading,.cardtitle) {
+    transition: color .22s ease, background-color .22s ease, border-color .22s ease, box-shadow .22s ease;
+  }
+}

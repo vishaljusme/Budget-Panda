@@ -1,6 +1,12 @@
-Budget-Panda 3.2.0-rc2     15 December 2026     Staging release
-Start with README.md and docs/platform/Release.md for all nine controls and provider status.
-The existing Supabase setup file is unchanged from the verified 3.0.0 release.
-Included dist is built without project credentials. For cloud sign-in rebuild using the provider guide.
-Android 3.2.0-rc2 is the 1.2.0 launcher upgrade line. Mobile 3.1.0 remains separate.
-No production changes were made. Run destination checks before promoting.
+Budget-Panda web 3.3.0-preview.2   |   Money planner transfer consistency   |   23 December 2026
+
+Read README.md, docs/Planner-preview2.md and docs/Planner-preview.md first.
+Keep the source tree, SQL, internal notes and checksums outside the served site.
+dist in the source ZIP is browser mode. Run npm run audit:release -- dist.
+A managed build carries public connection settings for one project. Validate
+the project, use a separate staging backend, and have an authorized operator
+apply infra/sql/009-planner.sql to the API 7 baseline before enabling the UI.
+The nine checks, limitations, test instructions and rollback are in the notes.
+The Android launcher and signing identity are unchanged. No APK or signing key
+is part of this web update. Hosted services and Android devices need acceptance
+testing before promotion. The BLA MIT notice is in infra/ops/BLA-LICENSE.

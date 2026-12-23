@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {execFile} from "node:child_process";
-import {mkdtemp, readFile, readdir, rm, writeFile} from "node:fs/promises";
+import {cp, mkdtemp, readFile, readdir, rm, writeFile} from "node:fs/promises";
 import {createRequire} from "node:module";
 import {tmpdir} from "node:os";
 import path from "node:path";
@@ -47,6 +47,8 @@ test("the HTML entry is served without storage and versioned assets can be reuse
 test("a Vite build publishes only the approved project settings, including when code enumerates its environment", async t => {
   const directory = await mkdtemp(path.join(tmpdir(), "panda-build-policy-"));
   t.after(() => rm(directory, {recursive: true, force: true}));
+  await cp(path.join(packageRoot, "public"),path.join(directory,"public"),{recursive:true});
+  await writeFile(path.join(directory,"public","private-development.txt"),"local fixture");
   await writeFile(path.join(directory, "index.html"), '<!doctype html><script type="module" src="/settings.js"></script>');
   await writeFile(path.join(directory, "settings.js"), "document.body.textContent = JSON.stringify(import.meta.env);");
   const project = "https://fixture.supabase.co";
@@ -64,7 +66,10 @@ test("a Vite build publishes only the approved project settings, including when 
     env: {PATH: process.env.PATH, VITE_SUPABASE_URL: project, VITE_SUPABASE_PUBLISHABLE_KEY: publicKey, ...markers},
   });
   const output = path.join(directory, "dist");
+  const files=await readdir(output);
+  assert(!files.includes("setup.sql") && !files.includes("private-development.txt"));
   const html = await readFile(path.join(output, "index.html"), "utf8");
+  assert.match(html,/integrity="sha384-/);
   const assets = (await readdir(path.join(output, "assets"))).filter(name => name.endsWith(".js"));
   assert.ok(assets.length);
   const scripts = await Promise.all(assets.map(name => readFile(path.join(output, "assets", name), "utf8")));

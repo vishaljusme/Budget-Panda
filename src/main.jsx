@@ -4,10 +4,13 @@ import {createRoot} from "react-dom/client";
 import {hosted, makeClient, readConfig} from "./data";
 import {workspaceTransport} from "./workspace-transport.js";
 import {guestProject} from "./guest-link";
-import {takeCallback} from "./project-auth";
+import {takeCallback,callbackFields} from "./project-auth";
 import {initializeTheme} from "./ThemePicker";
 import "./style.css";
 import "./platform.css";
+import "./glacier.css";
+import "./motion.css";
+import {motion} from "./motion.js";
 import AccessCover from "./AccessCover";
 const Welcome = lazy(() => import("./Welcome"));
 import {workspaceChoice, rememberWorkspace} from "./workspace-choice.js";
@@ -18,13 +21,15 @@ const App = lazy(() => import("./Workspace").then(m => ({default:m.App})));
 const Setup = lazy(() => import("./Account").then(m => ({default:m.Setup})));
 const root = createRoot(document.getElementById("root"));
 initializeTheme();
+motion();
 if(brand.name)document.title=brand.name;
 function render(content) {
   root.render(<Suspense fallback={<main className="workspace-loading" role="status">
-    <img src="./panda-mark.webp" width="44" height="44" alt=""/><span>Opening Budget-Panda…</span>
+    <div className="bp-boot"><img src={brand.logo||"./panda-mark.webp"} width="44" height="44" alt=""/><span>Opening {brand.name||"Budget-Panda"}…</span><i aria-hidden="true"/></div>
   </main>}>{content}</Suspense>);
 }
 async function start() {
+  const callback = takeCallback(location.href, clean => history.replaceState(history.state,"",clean));
   const query = new URLSearchParams(location.search);
   if((!enabled("groups")&&["guest","groups"].includes(query.get("area")))||(brand.guests===false&&query.get("area")==="guest")){
     render(<main className="access-page"><a className="btn" href="?workspace=choose">Groups unavailable · Return home</a></main>);return
@@ -51,7 +56,6 @@ async function start() {
     history.replaceState(null,"",location.pathname+"?area=guest"+(query.get("workspace")==="cloud"?"&workspace=cloud":""));
     query.set("area","guest");
   }
-  const callback = takeCallback(location.href, clean => history.replaceState(history.state,"",clean));
   if(query.get("area")==="groups" && !callback){
     const {default:DeviceGroups}=await import("./DeviceGroups");
     render(<DeviceGroups/>);return;
@@ -114,7 +118,7 @@ async function start() {
 // startup so the previous guest identity and project cannot survive that handoff.
 window.addEventListener("hashchange", () => {
   const fields = new URLSearchParams(location.hash.slice(1));
-  if (["project","key","trip-summary","code","access_token","refresh_token","provider_token","provider_refresh_token","token_hash","error","error_code","error_description"].some(field => fields.has(field))) {
+  if (["project","key","trip-summary",...callbackFields].some(field => fields.has(field))) {
     location.reload();
   }
 });

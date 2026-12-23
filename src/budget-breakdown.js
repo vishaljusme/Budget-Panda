@@ -1,13 +1,14 @@
 // Use the same visible rows for the totals, segment geometry and entry list.
-export function budgetBreakdown(rows, month, mode) {
+export function budgetBreakdown(rows, month, mode, groupBy = row => row.type) {
   const groups = new Map();
   const prefix = month + "-";
   for (const row of rows) {
     if (row.kind !== mode || !row.date.startsWith(prefix)) continue;
-    let group = groups.get(row.type);
+    const label=groupBy(row);
+    let group = groups.get(label);
     if (!group) {
-      group = {type: row.type, paise: 0, rows: []};
-      groups.set(row.type, group);
+      group = {type: label, paise: 0, rows: []};
+      groups.set(label, group);
     }
     group.paise += Math.round(Number(row.amount) * 100);
     group.rows.push(row);

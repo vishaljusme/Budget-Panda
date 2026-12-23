@@ -1,0 +1,15 @@
+.frame.bp-demo {display:block;max-width:1230px;margin:auto;background:transparent;padding:0 clamp(13px,3vw,36px) 45px;min-height:100vh}
+.frame.bp-demo .demo-header,.bp-demo .demo-header>div {display:flex;align-items:center;gap:10px}
+.frame.bp-demo .demo-header {justify-content:space-between;flex-wrap:wrap;padding:17px 0;border-bottom:1px solid var(--line)}
+.frame.bp-demo .demo-header b {letter-spacing:-.04em;font-size:20px}
+.frame.bp-demo .demo-heading {margin:24px 0 20px}
+.frame.bp-demo .demo-heading h1 {font-size:clamp(26px,3vw,36px);font-weight:680;letter-spacing:-.05em;margin:3px 0}
+.bp-demo .demo-heading p {font-size:14px;color:var(--soft)}
+.frame.bp-demo main {padding:0}
+@media(max-width:620px) {
+ .frame.bp-demo .demo-header b {font-size:16px}
+ .frame.bp-demo .demo-header>div {gap:5px}
+ .frame.bp-demo .theme-trigger span,.frame.bp-demo .theme-trigger svg:last-child {display:none}
+ .frame.bp-demo .theme-trigger {padding:8px}
+ .frame.bp-demo .theme-popover {position:fixed;inset:74px 12px auto auto}
+}

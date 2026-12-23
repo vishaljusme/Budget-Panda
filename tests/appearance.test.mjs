@@ -16,7 +16,7 @@ function luminance(hex) {
   return r * 0.2126 + g * 0.7152 + b * 0.0722;
 }
 
-for (const id of ["obsidian","pearl","emerald","graphite","aurora","eclipse", "cobalt", "violet", "forest", "midnight", "ocean", "copper"]) {
+for (const id of ["glacier","obsidian","pearl","emerald","graphite","aurora","eclipse", "cobalt", "violet", "forest", "midnight", "ocean", "copper"]) {
   test(`${id} text, buttons and keyboard focus retain accessible contrast`, () => {
     const base = readTokens(":root");
     const t = id === "violet" ? base : { ...base, ...readTokens(`:root[data-theme="${id}"]`) };

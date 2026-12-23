@@ -1,3 +1,4 @@
+import EntryAction from "./EntryAction";
 import {PaymentField,Picks,ExtraTools} from "./EntryExtras";
 import {paymentInfo,annotate} from "./finance-core";
 import {SharingField, AllocationPicker} from "./ExpenseAllocation";
@@ -396,10 +397,7 @@ export function EntryForm({
           {readonly ? "Close" : "Cancel"}
         </button>
         {!readonly && (
-          <button
-            className={"btn " + (confirm ? "danger" : "purple")}
-            disabled={busy}
-          >
+          <EntryAction confirm={confirm} busy={busy}>
             {busy
               ? "Saving…"
               : confirm
@@ -409,7 +407,7 @@ export function EntryForm({
                     : "Skip this month"
                   : "Delete entry"
                 : "Save entry"}
-          </button>
+          </EntryAction>
         )}
       </div>
     </form>
@@ -824,7 +822,7 @@ export function Family({
                 <button
                   className="btn sm"
                   onClick={() => edit(m)}
-                  aria-label={"Edit " + m.name}
+                  aria-label={"Edit profile for " + m.name}
                 >
                   <Pencil size={14} /> Edit profile
                 </button>

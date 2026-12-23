@@ -64,7 +64,7 @@ try {
  await field("Language").focus();
  assert(await field("Language").evaluate(s=>getComputedStyle(s).outlineStyle!=="none"));
  const themes=await p.locator(".bp-swatch").evaluateAll(list=>list.map(e=>e.title));
- assert.equal(themes.length,13);
+ assert.equal(themes.length,14);assert(themes.includes("Glacier"));
  for(const t of themes){
   await p.locator(".bp-swatch[title='"+t+"']").click();
   assert.equal(await p.locator(".bp-swatch[aria-pressed=true]").getAttribute("title"),t);
@@ -103,7 +103,7 @@ try {
  for(const w of [375,820,1440]){
   await setWidth(w);
   await load("workspace=device");
-  for(const tab of ["Overview","Tracker","Accounts","Budget plan","Goals","Upcoming","Subscriptions","Family","Insights","Month-end review","Reports & data","Settings","Groups"]){
+  for(const tab of ["Overview","Money planner","Tracker","Accounts","Budget plan","Goals","Upcoming","Subscriptions","Family","Insights","Month-end review","Reports & data","Settings","Groups"]){
    await nav(tab);
    await screen(w+" "+tab);
    if(tab==="Overview"&&w===1440){

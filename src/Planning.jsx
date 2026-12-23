@@ -5,7 +5,7 @@ import {monthLabel,monthEnd,money,today,previousMonth,entryOwnerName} from "./da
 import {monthFigures,cents,upcoming} from "./finance-core";
 const show=p=>money(p/100);
 const pct=(n,m)=>m?Math.round(100*n/m):0;
-const labels={health:"Plan and commitments",flow:"Cash flow",breakdown:"Budget breakdown",activity:"Recent activity",calendar:"Spending calendar",goals:"Savings goals",people:"Household activity",bills:"Upcoming bills"};
+const labels={flow:"Cash flow",breakdown:"Budget breakdown",health:"Plan and commitments",activity:"Recent activity",calendar:"Spending calendar",goals:"Savings goals",people:"Household activity",bills:"Upcoming bills"};
 const defaultLayout=()=>Object.keys(labels).map(id=>({id,show:true,wide:["health","activity"].includes(id)}));
 function restore(key){
  try{
@@ -19,6 +19,34 @@ export function WidgetBoard({slots,storage}){
  const [layout,setLayout]=useState(()=>restore(key)),[draft,setDraft]=useState(null);
  const shown=layout.filter(x=>slots[x.id]&&x.show);
  const eligible=(draft||layout).filter(x=>slots[x.id]);
+ const drag=React.useRef(null);
+ function dragStart(e,x){
+   if(e.button!==0||!e.isPrimary)return;
+   const row=e.currentTarget.parentElement;
+   e.currentTarget.setPointerCapture(e.pointerId);
+   drag.current={row,x,y:e.clientY,last:e.clientY,time:e.timeStamp,offset:0};
+   row.classList.add("bp-lifted")
+ }
+ function dragMove(e){
+   const d=drag.current;if(!d)return;
+   const velocity=(e.clientY-d.last)/Math.max(8,e.timeStamp-d.time);
+   d.last=e.clientY;d.time=e.timeStamp;
+   const siblings=Array.from(d.row.parentElement.querySelectorAll(".v-order"));
+   const index=siblings.indexOf(d.row),step=siblings[1]?siblings[1].offsetTop-siblings[0].offsetTop:1;
+   if(step<=0)return;
+   const delta=Math.max(-index*step,Math.min(e.clientY-d.y,(siblings.length-1-index)*step));
+   d.offset=Math.round(delta/step);
+   const tilt=matchMedia("(prefers-reduced-motion:reduce)").matches?0:Math.max(-3,Math.min(3,velocity*2));
+   d.row.style.transform="translateY("+delta+"px) rotate("+tilt+"deg)";
+ }
+ function drop(apply){
+   const d=drag.current;if(!d)return;drag.current=null;
+   d.row.classList.remove("bp-lifted");d.row.style.removeProperty("transform");
+   if(!apply||!d.offset)return;
+   const a=[...draft],from=a.indexOf(d.x),to=a.indexOf(eligible[eligible.indexOf(d.x)+d.offset]);
+   if(from<0||to<0)return;
+   a.splice(from,1);a.splice(to,0,d.x);setDraft(a)
+ }
  function move(x,dir){
   const neighbor=eligible[eligible.indexOf(x)+dir];if(!neighbor)return;
   const updated=[...draft],from=draft.indexOf(x),to=draft.indexOf(neighbor);
@@ -30,10 +58,11 @@ export function WidgetBoard({slots,storage}){
   <header className="v-board-head"><h2>Monthly snapshot</h2><button className="btn sm" onClick={()=>setDraft(layout)}><SlidersHorizontal size={15}/>Customize</button></header>
   <div className="v-board">{shown.map((a,i)=><div key={a.id} className={"v-slot slot-"+a.id+(a.wide||((i===0||shown[i-1].wide)&&(i===shown.length-1||shown[i+1].wide))?" v-wide":"")}>{slots[a.id]}</div>)}</div>
   {draft&&<Modal title="Customize dashboard" onClose={()=>setDraft(null)}>
-    <div className="v-settings"><p>Reorder, resize or hide panels on this device. Phone layouts stack them in the same order.</p>
+    <div className="v-settings"><p>Drag a name or use the arrows to reorder panels. Resize or hide panels on this device. Phone layouts stack them in the same order.</p>
     {eligible.map((x,i)=><div className="v-order" key={x.id}>
-      <button aria-pressed={x.show} aria-label={"Show "+labels[x.id]} className="iconbtn" onClick={()=>change(x.id,"show")}>{x.show?<Eye size={17}/>:<EyeOff size={17}/>}</button>
-      <b>{labels[x.id]}</b>
+      <button aria-pressed={x.show} aria-label={"Show "+labels[x.id]} className="bp-show-switch" onClick={()=>change(x.id,"show")}><span/></button>
+      <b className="bp-grip" title="Drag to reorder" onPointerDown={e=>dragStart(e,x)} onPointerMove={dragMove}
+       onPointerUp={()=>drop(true)} onPointerCancel={()=>drop(false)} onLostPointerCapture={()=>drop(false)}>{labels[x.id]}</b>
       <button className="btn sm" onClick={()=>change(x.id,"wide")} aria-label={"Resize "+labels[x.id]}>{x.wide?"Full":"Half"}</button>
       <button className="iconbtn" disabled={!i} aria-label={"Move "+labels[x.id]+" up"} onClick={()=>move(x,-1)}><ArrowUp size={16}/></button>
       <button className="iconbtn" disabled={i===eligible.length-1} aria-label={"Move "+labels[x.id]+" down"} onClick={()=>move(x,1)}><ArrowDown size={16}/></button>
@@ -70,7 +99,7 @@ export function SpendingCalendar({rows,docs,month,go,edit,addOnDay}){
  return <section className="panel v-month"><div className="cardtitle"><h2>Spending calendar</h2><CalendarDays size={18}/></div>
  <div className="v-days">{["M","T","W","T","F","S","S"].map((s,i)=><span key={i}>{s}</span>)}
  {daily.map((d,i)=><button type="button" key={i} style={{gridColumnStart:i===0?offset+1:undefined,"--shade":(d.amount?12+57*d.amount/max:0)+"%"}} className={d.date===today()?"today":""}
- aria-label={d.date+" · "+show(d.amount)+" spent · "+d.bills.length+" due"} aria-pressed={i+1===day} onClick={()=>setDay(i+1===day?null:i+1)}>{i+1}<small>{!!d.income&&<i/>}{!!d.bills.length&&<i className="due"/>}{!!d.items.length&&!d.amount&&!d.income&&<i className="other"/>}</small></button>)}</div>
+ aria-label={"Day "+(i+1)+" · "+d.date+" · "+show(d.amount)+" spent · "+d.bills.length+" due"} aria-pressed={i+1===day} onClick={()=>setDay(i+1===day?null:i+1)}>{i+1}<small>{!!d.income&&<i/>}{!!d.bills.length&&<i className="due"/>}{!!d.items.length&&!d.amount&&!d.income&&<i className="other"/>}</small></button>)}</div>
  <div className="v-keys"><span><i/>Spending</span><span><i className="credit"/>Income</span><span><i className="due"/>Bill due</span></div>
  {selected&&<div className="v-day-info"><div className="v-line"><b>{day} {monthLabel(month)}</b><button className="btn sm" onClick={()=>addOnDay(selected.date)}><Plus size={14}/>Expense</button></div>
  {selected.items.map(r=><button className="v-list-row" key={r.id} onClick={()=>edit(r)}><span>{r.category} · {r.kind==="plan"?"Budget":r.kind}</span><b>{money(r.amount)}</b></button>)}

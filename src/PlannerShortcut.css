@@ -1,0 +1,12 @@
+.mp-shortcut {display:flex;align-items:center;text-align:left;gap:12px;min-width:0;width:100%;color:var(--ink);border:1px solid color-mix(in srgb,var(--violet) 18%,var(--line));border-radius:16px;padding:13px 18px;background:linear-gradient(112deg,var(--white),color-mix(in srgb,var(--softviolet) 50%,var(--white)));transition:box-shadow .2s,border-color .2s}
+.mp-shortcut:hover {border-color:var(--violet);box-shadow:0 5px 16px var(--shadow)}
+.mp-shortcut small {display:block;color:var(--soft);line-height:1.45;margin-top:2px;font-size:13px}
+.mp-shortcut span:nth-child(2){margin-right:auto}
+.mp-shortcut b {font-size:15px}
+.mp-shortcut strong,.mp-shortcut>svg {color:var(--violet);flex-shrink:0}
+.mp-badge {display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;color:var(--violet);background:var(--softviolet)}
+@media(max-width:580px){
+ .mp-shortcut {display:grid;padding:12px;grid-template-columns:auto 1fr auto;gap:4px 10px}
+ .mp-shortcut strong{grid-row:2;grid-column:2;overflow-wrap:anywhere}
+ .mp-shortcut>svg {grid-row:1;grid-column:3}
+}

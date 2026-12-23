@@ -8,12 +8,12 @@
  --softviolet:color-mix(in srgb,var(--custom) 15%,var(--white));--violet:color-mix(in srgb,var(--custom) 29%,var(--ink));
  --signature-surface:radial-gradient(ellipse at 100% 88%,var(--custom),transparent 87%),linear-gradient(130deg,#15152d,color-mix(in srgb,var(--custom) 74%,#15152d))
 }
-:root[data-theme][data-accent]:not([data-accent="auto"]) .frame .btn.purple,:root[data-theme][data-accent]:not([data-accent="auto"]) .frame .navitem.selected {background:var(--primary);border-color:var(--primary);color:white}
+:root[data-theme][data-accent]:not([data-accent="auto"]) .frame .btn.purple {background:var(--primary);border-color:var(--primary);color:white}
 .frame .sidebar .navgroups {padding-top:3px;margin-top:19px}
 .frame .sidebar .navtitle {margin:15px 0 5px;padding-left:12px;font-size:10px;letter-spacing:.13em}
 .frame .sidebar .navitem {margin:1px 0;padding:9px 11px;min-height:38px;gap:11px;font-size:14px}
 .frame .sidebar {scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.frame .sidebar .navitem:hover:not(.selected) {background:var(--hover);transform:translateX(2px)}
+.frame .sidebar .navitem:hover:not(.selected) {background:var(--hover)}
 .frame .sidebar .connection {margin-top:18px}
 .frame .brand img {flex-shrink:0}
 .frame .topbar .top-tools {gap:10px;max-width:72%;min-width:0}
@@ -222,3 +222,11 @@ dialog .v-settings {padding:18px clamp(12px,4vw,26px) 25px}
   .v-touch-hint{display:block;padding:10px 2px 1px;font-size:12px;line-height:1.6;color:var(--soft)}
   .ledger-scroll tbody tr{touch-action:pan-y pinch-zoom}
 }
+
+/* Dialog backdrops do not reliably cover the printed page. */
+@media print {
+  html[data-private-screen] body {display:none !important}
+  html[data-private-screen]::before {content:"Financial details hidden";color:#222}
+}
+
+.v-find kbd::before {content:"⌘ K"}

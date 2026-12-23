@@ -52,6 +52,7 @@ export function projectFetch(origin, send = fetch) {
       throw Error("The request did not match the configured Supabase origin.");
     return send(input, {
       ...init,
+      cache: "no-store",
       credentials: "omit",
       redirect: "error",
       referrerPolicy: "no-referrer",
@@ -61,55 +62,52 @@ export function projectFetch(origin, send = fetch) {
 export const sameConfig = (a, b) =>
   !!a && !!b && a.url === b.url && a.key === b.key;
 
-// Remove callback secrets from history before rendering. Exchange only a PKCE
-// code, with the verifier held in this project's existing storage namespace.
+// The app accepts a single PKCE code. Keep other sign-in material out of
+// history, including unsupported formats and callbacks to disabled routes.
+const unsupported = [
+  "access_token", "refresh_token", "provider_token", "provider_refresh_token",
+  "id_token", "token_hash", "token", "code_verifier",
+  "error", "error_code", "error_description", "error_uri",
+];
+export const callbackFields = Object.freeze([
+  ...unsupported, "code", "state", "session_state", "expires_at", "expires_in", "token_type",
+]);
+const invalidLink = "This sign-in link is expired or uses an older format. Sign in or request another email link.";
+
 export function takeCallback(href, clean) {
-  const url = new URL(href),
-    hash = new URLSearchParams(url.hash.slice(1));
-  const fields = [
-    "access_token",
-    "refresh_token",
-    "provider_token",
-    "provider_refresh_token",
-    "token_hash",
-    "expires_at",
-    "expires_in",
-    "token_type",
-    "error",
-    "error_code",
-    "error_description",
-    "code",
-    "type",
-  ];
-  const secretFields = ["access_token", "refresh_token", "provider_token", "provider_refresh_token", "token_hash"];
-  const triggers = [...secretFields, "error", "error_code", "error_description", "code"];
-  const fragment = triggers.some(k => hash.has(k));
-  if (!fragment && !triggers.some(k => url.searchParams.has(k))) return null;
-  const codes = url.searchParams.getAll("code");
-  const code = codes.length === 1 ? codes[0] : null;
-  const rejected = fragment || [...secretFields, "error", "error_code", "error_description"].some(k => url.searchParams.has(k));
-  if (fragment) {
-    for (const k of fields) hash.delete(k);
-    url.hash = hash.toString();
+  const url = new URL(href);
+  const query = url.searchParams;
+  const hash = new URLSearchParams(url.hash.slice(1));
+  const hasTransient = params => callbackFields.some(k => params.has(k));
+  const hasUnsupported = params => unsupported.some(k => params.has(k));
+  const fragment = hasTransient(hash);
+  if (!fragment && !hasTransient(query)) return null;
+  const codes = query.getAll("code");
+  const rejected = hash.has("code") || hasUnsupported(hash) || hasUnsupported(query);
+  for (const params of [query, hash]) {
+    if (!hasTransient(params)) continue;
+    for (const k of callbackFields) params.delete(k);
+    params.delete("type");
   }
-  for (const k of fields) url.searchParams.delete(k);
+  if (fragment) url.hash = hash.toString();
   clean(url.pathname + url.search + url.hash);
-  if (rejected || !code || code.length > 2048)
-    return {
-      error:
-        "This sign-in link is expired or uses an older format. Sign in or request another email link.",
-    };
-  return { code };
+  if (!rejected && !codes.length) return null;
+  if (rejected || codes.length !== 1 || !codes[0].trim() || codes[0].length > 2048)
+    return { error: invalidLink };
+  return { code: codes[0] };
 }
+
 export async function finishCallback(auth, callback) {
-  if (callback.error) throw Error(callback.error);
-  const { data, error } = await auth.exchangeCodeForSession(callback.code);
-  if (error || !data?.session)
-    throw Error(
-      "Open the newest email link in the browser that requested it, or request another link.",
-    );
-  return {
-    session: data.session,
-    recovery: ["PASSWORD_RECOVERY", "recovery"].includes(data.redirectType),
-  };
+  if (callback?.error || !callback?.code) throw Error(invalidLink);
+  try {
+    const { data, error } = await auth.exchangeCodeForSession(callback.code);
+    if (error || !data?.session?.user?.id) throw Error();
+    return {
+      session: data.session,
+      recovery: ["PASSWORD_RECOVERY", "recovery"].includes(data.redirectType),
+    };
+  } catch {
+    // A transport exception may include a complete URL or provider diagnostics.
+    throw Error("Open the newest email link in the browser that requested it, or request another link.");
+  }
 }

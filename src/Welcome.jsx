@@ -1,3 +1,4 @@
+import Glide from "./Glide";
 import {brand,enabled} from "./platform";
 import React, {useEffect, useRef, useState} from "react";
 import {ArrowDownLeft, ArrowRight, ArrowUpRight, ArrowRightLeft, CalendarDays, ChevronLeft, ChevronRight, Cloud, HardDrive, LayoutGrid, Menu, Plane, Plus, UsersRound, Wallet, X} from "lucide-react";
@@ -64,7 +65,7 @@ const examples = [
   {month:"October", income:82000, parts:[17800,10200,6600,4000], weeks:[[38000,4000,26000,14000,0],[11500,8200,9000,6400,3500]]},
   {month:"November", income:95000, parts:[19200,10800,7200,4800], weeks:[[32000,12000,25000,8000,18000],[10500,8500,12000,4500,6500]]}
 ];
-const colors = ["#9272ff", "#64deea", "#ffb477", "#ee8ac6"];
+const colors = ["var(--sample-blue)", "var(--sample-mint)", "var(--sample-amber)", "var(--sample-purple)"];
 const labels = ["Housing","Food","Travel","Other"];
 const tabs = [["Overview",LayoutGrid],["Tracker",ArrowRightLeft],["Budget plan",Wallet],["Groups",UsersRound]];
 const format = n => "₹"+n.toLocaleString("en-IN");
@@ -82,7 +83,7 @@ function SampleCash({weeks}) {
       <div className="bp-axis">{["₹40k","₹30k","₹20k","₹10k","₹0"].map(s=><span key={s}>{s}</span>)}</div>
       <div className="bp-plot">
         <svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
-          {[0,30,60,90,120].map(y=><path key={y} d={"M0 "+y+" H400"} stroke="#302e3d" strokeDasharray="3 4" />)}
+          {[0,30,60,90,120].map(y=><path key={y} d={"M0 "+y+" H400"} stroke="var(--sample-grid)" strokeDasharray="3 4" />)}
           {weeks.map((a,i)=>{
             const curve = line(a,400,120,40000);
             return <g key={i}>
@@ -96,7 +97,7 @@ function SampleCash({weeks}) {
           })}
         </svg>
         {weeks[0].map((n,i)=><button key={i} type="button" style={{left:(25*i)+"%"}}
-          aria-label={"Week "+(i+1)+", income "+format(n)+", spending "+format(weeks[1][i])}
+          aria-label={"W"+(i+1)+" · Week "+(i+1)+", income "+format(n)+", spending "+format(weeks[1][i])}
           aria-pressed={i===week} onClick={()=>setWeek(i===week?null:i)}><span>W{i+1}</span></button>)}
       </div>
     </div>
@@ -143,6 +144,7 @@ function Sample() {
         <div className="bp-sbrand"><img src={brand.logo||asset("panda-mark.webp")} width="28" height="28" alt=""/>{brand.name||"Budget-Panda"}</div>
         <span>Sample workspace</span>
         <div className="bp-stabs" role="group" aria-label="Preview section">
+          <Glide active={tab}/>
           {tabs.map(([title,Icon],i)=><button type="button" key={title} aria-pressed={tab===i} onClick={()=>setTab(i)}><Icon size={16}/>{title}</button>)}
         </div>
         <div className="bp-demo-flag"><i/>Sample data</div>
@@ -216,7 +218,8 @@ export default function Welcome() {
     <main className="bp-main">
       <div className="bp-hero">
         <div className="bp-intro">
-          <Horizon/>
+          {document.documentElement.dataset.theme!=="glacier"&&<Horizon/>}
+          <div aria-hidden="true" className="bp-aurora"><div/><div/><div/></div>
           <h1>Your money,<br/><span>in perfect focus.</span></h1>
           <p>Plan your budget, track spending and split shared expenses<br className="bp-break"/> with family and friends.</p>
           <div className="bp-actions">

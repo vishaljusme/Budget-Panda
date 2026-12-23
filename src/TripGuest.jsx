@@ -1,6 +1,6 @@
 import {brand} from "./platform";
 import {SecondFactor,needsFactor} from "./Identity";
-import {serviceMessage} from "./service-message.js";
+import {serviceMessage,serviceCall,hostedMessage} from "./service-message.js";
 import React,{useEffect,useRef,useState} from 'react';
 import {ArrowLeft,MapPin,Plus,RefreshCw} from 'lucide-react';
 import TripFrame from './TripFrame';
@@ -12,17 +12,17 @@ import {watchGuestSession,lostGuestAccess} from './guest-session';
 
 async function guestRequest(client,action,code,trip,expense,guestSession,credentials){
   if(client){
-    const {data,error,status}=await client.rpc('hearth_guest_by_code',{p_action:action,p_code:code,p_revision:trip?.revision??null,p_expense:expense??null});
+    const {data,error,status}=await serviceCall(()=>client.rpc('hearth_guest_by_code',{p_action:action,p_code:code,p_revision:trip?.revision??null,p_expense:expense??null}));
     if(error)throw Object.assign(Error(serviceMessage({...error,status})),{accessLost:lostGuestAccess(action,status,error)});
     if(brand.regions&&data&&action==="guestTrip"){
-      const region=await client.rpc("bp_guest_region",{p_code:code});
+      const region=await serviceCall(()=>client.rpc("bp_guest_region",{p_code:code}));
       if(region.data)data.locale=region.data;
     }
     return data;
   }
-  const res=await fetch('/api/family',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,tripCode:code,revision:trip?.revision,expense,guestSession,...credentials})});
+  const res=await serviceCall(()=>fetch('/api/family',{method:'POST',referrerPolicy:'no-referrer',credentials:'same-origin',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,tripCode:code,revision:trip?.revision,expense,guestSession,...credentials})}));
   const data=await res.json().catch(()=>null);
-  if(!res.ok)throw Object.assign(Error(typeof data?.error==='string'?data.error:'Could not open your trip.'),{accessLost:lostGuestAccess(action,res.status,{message:data?.error})});
+  if(!res.ok)throw Object.assign(Error(hostedMessage(data,res.status)),{accessLost:lostGuestAccess(action,res.status,{message:data?.error})});
   if(!data)throw Error('Could not read the trip response. Try again.');
   return data;
 }
@@ -174,7 +174,7 @@ function GuestDesk({site,client,projectHost,identity,accountEmail,authError}){
       if(identity){await open(value);return;}
       const redirect=new URL(location.pathname,location.origin);redirect.search='?area=guest&workspace=cloud';
       try{localStorage.setItem(storageKey,JSON.stringify({code:value,expires:Date.now()+3600000}))}catch{}
-      const {error}=await client.auth.signInWithOtp({email:email.trim(),options:{emailRedirectTo:redirect.href}});
+      const {error}=await serviceCall(()=>client.auth.signInWithOtp({email:email.trim(),options:{emailRedirectTo:redirect.href}})).catch(e=>{clearPending();throw e});
       if(error){clearPending();throw Error(serviceMessage(error));}
       rememberInUrl(value);setMessage('Open the sign-in email in this browser to continue to your trip.');
     });
@@ -185,7 +185,7 @@ function GuestDesk({site,client,projectHost,identity,accountEmail,authError}){
       forgetDevice();
     }
     clearPending();rememberInUrl('');
-    if(client){const {error}=await client.auth.signOut({scope:'local'});if(error)throw Error(serviceMessage(error));}
+    if(client){const {error}=await serviceCall(()=>client.auth.signOut({scope:'local'}));if(error)throw Error(serviceMessage(error));}
     switchTrip();setEmail('');
   });}
   async function refreshTrip(){await run(async()=>{

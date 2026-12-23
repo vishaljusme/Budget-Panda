@@ -28,7 +28,7 @@ export function parseConfig(input){
  if(!c.display.languages.includes(c.display.language)||!c.display.currencies.includes(c.display.currency)||!c.display.currencies.includes('INR'))fail('Choose enabled defaults and retain INR for previous records.');
  new Intl.DateTimeFormat('en',{timeZone:c.display.timezone});
  if(new Set(Object.values(c.ports)).size<3) fail('Each internal service needs a distinct port.');
- if(c.display.theme&&!['system','obsidian','pearl','emerald','graphite','aurora','eclipse','cobalt','violet','forest','midnight','ocean','copper'].includes(c.display.theme))fail('Unknown theme.');
+ if(c.display.theme&&!['system','glacier','obsidian','pearl','emerald','graphite','aurora','eclipse','cobalt','violet','forest','midnight','ocean','copper'].includes(c.display.theme))fail('Unknown theme.');
  if(c.mode==='browser'&&(c.auth.phone!=='off'||c.auth.mfa!=='optional'||c.auth.registration==='invite'))fail('Browser mode does not manage identities.');
  if(c.auth.provider!==(pg?'gotrue':hosted?'supabase':'local'))fail('Authentication mode does not match database mode.');
  if(pg!==!!c.database)fail('Only standalone PostgreSQL uses database configuration.');

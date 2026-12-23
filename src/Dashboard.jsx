@@ -126,7 +126,11 @@ function WeeklyTrend({ weeks, kind }) {
     const x = 2 + index * 196 / Math.max(1, values.length - 1);
     return [x, 43 - value / maximum * 38];
   });
-  const path = points.map(([x, y], i) => (i ? "L" : "M") + x + " " + y).join(" ");
+  const path = points.map(([x, y], i) => {
+    if (!i) return "M" + x + " " + y;
+    const [px,py]=points[i-1], mid=(x+px)/2;
+    return "C"+mid+" "+py+" "+mid+" "+y+" "+x+" "+y;
+  }).join(" ");
   const amounts = weeks.map((w, i) => w.start + "–" + w.end + ": " + money(values[i] / 100));
   return (
     <svg className="weekly-trend" viewBox="0 0 200 46" preserveAspectRatio="none" role="img" aria-labelledby={id}>
@@ -148,6 +152,7 @@ function Summary({rows, master, weeks, toggleExpense, quickOpen, addIncome}) {
   const planned = total(rows, "plan");
   const unallocated = income - planned;
   const remaining = planned - spent;
+  const usage = planned>0?Math.round(spent/planned*100):null;
   const metrics = [
     {title: "Income", amount: income, kind: "income", Icon: ArrowDownLeft,
       detail: unallocated < 0 ? "Overallocated" : "Available to allocate", value: unallocated},
@@ -178,6 +183,15 @@ function Summary({rows, master, weeks, toggleExpense, quickOpen, addIncome}) {
           <footer><span>{detail}</span><b>{money(Math.abs(value))}</b></footer>
         </section>
       ))}
+      <section className="metric-card plan">
+        <header><span className="metric-icon"><Gauge size={18}/></span><h2>Planned budget</h2></header>
+        <strong>{money(planned)}</strong>
+        <div className="bp-meter" aria-hidden="true">
+          {Array.from({length:32},(_,i)=><i key={i} style={{"--index":i}} data-lit={!!planned&&i<Math.round(spent/planned*32)}/>)}
+        </div>
+        <footer><span>{usage===null?"No budget yet":remaining<0?"Over budget":"Budget used"}</span>
+          <b className={remaining<0?"bp-over":undefined}>{usage===null?"—":(usage===0&&spent>0?"<1":usage)+"%"}</b></footer>
+      </section>
     </div>
   );
 }
@@ -470,7 +484,7 @@ function BillsDue({docs,month,go}) {
     {due.length?<ul>{due.slice(0,3).map((b,i)=><li key={i}><span>{b.name}<small>{new Date(b.date+"T12:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</small></span><b>{money(b.amount)}</b></li>)}</ul>:<p>No unpaid bills due by month end.</p>}</section>;
 }
 
-export function Dashboard({rows,members,go,edit,canEdit,master,month=initialMonth,quickExpense,addIncome,addPlan,openBudgetWatch,docs,addOnDay,storage}) {
+export function Dashboard({planner,rows,members,go,edit,canEdit,master,month=initialMonth,quickExpense,addIncome,addPlan,openBudgetWatch,docs,addOnDay,storage}) {
   const [quickOpen,setQuickOpen]=useState(false),[analysis,setAnalysis]=useState("flow"),[filter,setFilter]=useState("all");
   const weeks=useMemo(()=>monthlyCashflow(rows,month),[rows,month]);
   const attention = useMemo(() => budgetWatch(master ? rows : rows.filter(r => !r.is_shared)).filter(group => group.status !== "within"), [rows,master]);
@@ -478,6 +492,7 @@ export function Dashboard({rows,members,go,edit,canEdit,master,month=initialMont
   const recent=filter==="all"?rows:rows.filter(r=>r.kind===filter);
   return <div className="overview-page">
     <Summary {...{rows,master,weeks,quickOpen,addIncome}} toggleExpense={()=>setQuickOpen(!quickOpen)}/>
+    {planner}
     <div id="overview-quick-expense" hidden={!quickOpen}>{quickOpen&&quickExpense}</div>
     {master && rows.length===0 && !quickOpen && <section className="bp-first" aria-label="Monthly setup">
       <span><Wallet size={21}/></span>

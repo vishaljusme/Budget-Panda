@@ -1,3 +1,4 @@
+import {Verification,acknowledgeCode} from "./Verification";
 import {receiptBitmap,preflightPhoto} from "./receipt-policy";
 import React,{useState} from "react";
 import {QRCodeSVG} from "qrcode.react";
@@ -117,6 +118,7 @@ function ConnectAndroid({client,config}){
 export default function Preferences({id,prefs,client,data,config,master,refresh,rows,go,storage}){
  const [p,set]=useState(prefs),[note,say]=useState(""),[security,status]=useState(""),[busy,wait]=useState(false);
  const shared=client&&profile.display?.regions,locked=shared&&!master;
+ const [codeError,setCodeError]=useState(false);
  const [phone,setPhone]=useState(""),[code,setCode]=useState(""),[sent,start]=useState(false);
  const t=x=>translate(x,p.language);
  const dirty=Object.keys(prefs).some(k=>JSON.stringify(prefs[k])!==JSON.stringify(p[k]));
@@ -154,8 +156,8 @@ export default function Preferences({id,prefs,client,data,config,master,refresh,
  <button className="btn" onClick={()=>go("mfa")}>Authenticator app</button>
  {profile.mode==="postgres"&&<Devices client={client}/>}
  {profile.auth?.phone&&<><label>Phone with country code<input type="tel" autoComplete="tel" placeholder="+ country code and number" value={phone} disabled={sent||busy} onChange={e=>setPhone(e.target.value)}/></label>
- {sent&&<label>Verification code<input inputMode="numeric" autoComplete="one-time-code" maxLength={10} value={code} onChange={e=>setCode(e.target.value)}/></label>}
- <button className="btn" disabled={busy||(sent?!/^\d{4,10}$/.test(code):!/^\+[1-9]\d{6,14}$/.test(phone))} onClick={async()=>{if(sent){if(await perform(()=>client.auth.verifyOtp({phone,token:code,type:"phone_change"}),"Phone verified.")){start(false);setCode("")}}else if(await perform(()=>client.auth.updateUser({phone}),"Check your messages."))start(true)}}>{sent?"Verify number":"Link phone"}</button>
+ {sent&&<Verification label="Verification code" value={code} state={busy?"checking":codeError?"error":"idle"} onChange={v=>{setCodeError(false);setCode(v)}}/>}
+ <button className="btn" aria-busy={busy&&sent} disabled={busy||(sent?!/^\d{4,10}$/.test(code):!/^\+[1-9]\d{6,14}$/.test(phone))} onClick={async()=>{if(sent){if(await perform(()=>client.auth.verifyOtp({phone,token:code,type:"phone_change"}),"Phone verified.")){acknowledgeCode();setCodeError(false);start(false);setCode("")}else setCodeError(true)}else if(await perform(()=>client.auth.updateUser({phone}),"Check your messages."))start(true)}}>{sent?"Verify number":"Link phone"}</button>
  {sent&&<button className="btn" disabled={busy} onClick={()=>{start(false);setCode("");status("")}}>Change number</button>}</>}
  {!confirmAll?<button className="btn" disabled={busy} onClick={()=>ask(true)}>Sign out other devices</button>:
  <Confirmation cancel={()=>ask(false)} busy={busy} accept="Sign out others" confirm={async()=>{if(await perform(()=>client.auth.signOut({scope:"others"}),"Other refresh sessions ended. Existing access tokens may last until expiry."))ask(false)}}>End every other session for this account?</Confirmation>}<span role="status">{security}</span></section>}

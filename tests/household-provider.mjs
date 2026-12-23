@@ -2,7 +2,7 @@
 // Requests pass through the production SDK. Postgres runs the packaged schema,
 // with the subject established from an in-memory test session for each request.
 import {PGlite} from "@electric-sql/pglite";
-import {createHash, randomUUID} from "node:crypto";
+import {createHash, randomInt, randomUUID} from "node:crypto";
 import {readFile} from "node:fs/promises";
 import assert from "node:assert/strict";
 
@@ -75,8 +75,20 @@ export async function householdProvider(context) {
       assert.equal(body.code_challenge_method,"s256");
       redirect.searchParams.set("code",code);
       mail.set(code,{user:users.get(body.email).user,challenge:body.code_challenge});
+      if(path==="/auth/v1/otp"){
+        state.emailCode={address:body.email,token:String(randomInt(100000,1000000)),code};
+      }
       state.link=redirect.href;
       return ok({});
+    }
+    if (path==="/auth/v1/verify") {
+      const pending=state.emailCode;
+      if (method!=="POST" || body.type!=="email" || !pending || pending.address!==body.email ||
+          pending.token!==body.token || !mail.has(pending.code)) return fail("otp_expired");
+      const entry=mail.get(pending.code);
+      mail.delete(pending.code);
+      delete state.emailCode;
+      return ok(createSession(entry.user));
     }
     if (!user) return fail("invalid_session",401);
     if (path==="/auth/v1/logout") {
@@ -134,6 +146,10 @@ export async function householdProvider(context) {
       case "/rest/v1/rpc/hearth_guest_by_code":
         return ok(await scalar("select public.hearth_guest_by_code($1,$2,$3,$4) result",
           [body.p_action,body.p_code,body.p_revision,body.p_expense ? JSON.stringify(body.p_expense) : null]));
+      case "/rest/v1/rpc/bp_move_budget":
+        assert.equal(method,"POST");
+        return ok(await scalar("select public.bp_move_budget($1,$2,$3) result",
+          [JSON.stringify(body.p_from),JSON.stringify(body.p_to),body.p_paise]));
       case "/rest/v1/rpc/hearth_change_record":
         assert.equal(method,"POST");
         return ok(await scalar("select public.hearth_change_record($1,$2) result",

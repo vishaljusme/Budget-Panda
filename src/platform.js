@@ -2,7 +2,7 @@ export const profile = import.meta.env?.VITE_BP_PUBLIC || {};
 export const brand = profile.display || {};
 export const currencies = brand.currencies || "INR USD EUR GBP AED SGD JPY AUD CAD THB LKR MYR IDR CHF SAR QAR NZD ZAR PHP BDT CNY BRL MXN".split(" ");
 export const enabled = key => !brand.modules || brand.modules.includes(key);
-export const allowedTab = name => enabled(({Accounts:"accounts",Groups:"groups",Goals:"goals",Upcoming:"calendar","Reports & data":"reports"})[name]||"") || !["Accounts","Groups","Goals","Upcoming","Reports & data"].includes(name);
+export const allowedTab = name => name==="Money planner" ? ["accounts","calendar","goals"].every(enabled) : enabled(({Accounts:"accounts",Groups:"groups",Goals:"goals",Upcoming:"calendar","Reports & data":"reports"})[name]||"") || !["Accounts","Groups","Goals","Upcoming","Reports & data"].includes(name);
 const translations = {
  en:"Overview|Tracker|Accounts|Budget plan|Goals|Upcoming|Subscriptions|Family|Groups|Insights|Month-end review|Reports & data|Settings|Financial overview|My financial overview|Family members|Spending tracker|Add entry|Income|Spending|Balance|Language|Region|Save preferences|Your preferences|Sign in|Create account|Sign out|Budget|Reporting currency|Time zone|Financial year starts|Workspace|Personal|Group|Date format|Number format|Regional|Additional currencies|Report preview|Entries stay in INR. Your reporting currency changes the overview only.|Discard changes|Report settings for this device.",
  ta:"கண்ணோட்டம்|செலவுகள்|கணக்குகள்|பட்ஜெட் திட்டம்|இலக்குகள்|வரவிருப்பவை|சந்தாக்கள்|குடும்பம்|குழுக்கள்|பகுப்பாய்வு|மாத மதிப்பாய்வு|அறிக்கைகளும் தரவும்|அமைப்புகள்|நிதிக் கண்ணோட்டம்|என் நிதிக் கண்ணோட்டம்|குடும்ப உறுப்பினர்கள்|செலவுக் கண்காணிப்பு|பதிவைச் சேர்|வருமானம்|செலவு|இருப்பு|மொழி|பிராந்தியம்|விருப்பங்களைச் சேமி|உங்கள் விருப்பங்கள்|உள்நுழை|கணக்கை உருவாக்கு|வெளியேறு|பட்ஜெட்|அறிக்கை நாணயம்|நேர மண்டலம்|நிதியாண்டு தொடக்கம்|பணியிடம்|தனிப்பட்டது|குழு|தேதி வடிவம்|எண் வடிவம்|பிராந்தியம்|கூடுதல் நாணயங்கள்|அறிக்கை முன்னோட்டம்|பதிவுகள் INR இல் இருக்கும். அறிக்கை நாணயம் கண்ணோட்டத்திற்கு மட்டும் பொருந்தும்.|மாற்றங்களை நீக்கு|இந்தச் சாதனத்திற்கான அறிக்கை அமைப்புகள்.",
@@ -30,7 +30,8 @@ export function preferences(id,workspace){
  rate:unit!=="INR"&&typeof saved.rate==="string"&&saved.rate.length<=64&&Number.isFinite(Number(saved.rate))&&Number(saved.rate)>0?saved.rate:"",
  date:saved.date==="iso"?"iso":"local",numbers:["en-IN","en-US","fr-FR"].includes(saved.numbers)?saved.numbers:"auto"};
 }
-export function translate(value,lang=brand.language||"en"){return words[lang]?.[words.en.indexOf(value)] || value}
+const plannerLabels={ta:"பணத் திட்டம்",hi:"धन योजना",es:"Planificador de dinero",fr:"Planificateur de budget"};
+export function translate(value,lang=brand.language||"en"){if(value==="Money planner")return plannerLabels[lang]||value;return words[lang]?.[words.en.indexOf(value)] || value}
 export function convertReport(n,p){
  const ratio=p.unit==="INR"?1:Number(p.rate);
  if(!currencies.includes(p.unit)||!Number.isFinite(ratio)||ratio<=0||!Number.isFinite(n/ratio))return null;
